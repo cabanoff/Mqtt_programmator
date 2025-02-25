@@ -18,8 +18,8 @@
    <widget class="QPushButton" name="splitB">
     <property name="geometry">
      <rect>
-      <x>450</x>
-      <y>170</y>
+      <x>740</x>
+      <y>180</y>
       <width>75</width>
       <height>23</height>
      </rect>
@@ -31,10 +31,10 @@
    <widget class="QWidget" name="layoutWidget">
     <property name="geometry">
      <rect>
-      <x>420</x>
+      <x>450</x>
       <y>10</y>
-      <width>401</width>
-      <height>141</height>
+      <width>351</width>
+      <height>124</height>
      </rect>
     </property>
     <layout class="QVBoxLayout" name="verticalLayout">
@@ -92,41 +92,37 @@
     <property name="geometry">
      <rect>
       <x>550</x>
-      <y>170</y>
-      <width>271</width>
-      <height>61</height>
+      <y>160</y>
+      <width>95</width>
+      <height>56</height>
      </rect>
     </property>
     <property name="title">
      <string>Firmware upload</string>
     </property>
-    <widget class="QPushButton" name="uploadB">
-     <property name="geometry">
-      <rect>
-       <x>180</x>
-       <y>20</y>
-       <width>75</width>
-       <height>23</height>
-      </rect>
-     </property>
-     <property name="text">
-      <string>Upload</string>
-     </property>
-    </widget>
+    <layout class="QVBoxLayout" name="verticalLayout_7">
+     <item>
+      <widget class="QPushButton" name="uploadB">
+       <property name="text">
+        <string>Upload</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
    </widget>
    <widget class="QGroupBox" name="groupBox_4">
     <property name="geometry">
      <rect>
       <x>10</x>
       <y>10</y>
-      <width>253</width>
-      <height>71</height>
+      <width>371</width>
+      <height>61</height>
      </rect>
     </property>
     <property name="title">
      <string>Mqtt connection</string>
     </property>
-    <layout class="QVBoxLayout" name="verticalLayout_2">
+    <layout class="QHBoxLayout" name="horizontalLayout_4">
      <item>
       <layout class="QHBoxLayout" name="horizontalLayout_5">
        <item>
@@ -137,7 +133,17 @@
         </widget>
        </item>
        <item>
-        <widget class="QComboBox" name="serverList"/>
+        <widget class="QComboBox" name="serverList">
+         <property name="currentText">
+          <string/>
+         </property>
+         <property name="currentIndex">
+          <number>-1</number>
+         </property>
+         <property name="maxCount">
+          <number>2147483647</number>
+         </property>
+        </widget>
        </item>
        <item>
         <widget class="QPushButton" name="disconnectB">
@@ -146,17 +152,176 @@
          </property>
         </widget>
        </item>
+       <item>
+        <widget class="QPushButton" name="publishB">
+         <property name="text">
+          <string>Send </string>
+         </property>
+        </widget>
+       </item>
       </layout>
      </item>
     </layout>
    </widget>
+   <widget class="QGroupBox" name="groupBox_5">
+    <property name="geometry">
+     <rect>
+      <x>450</x>
+      <y>160</y>
+      <width>75</width>
+      <height>53</height>
+     </rect>
+    </property>
+    <property name="title">
+     <string>Version</string>
+    </property>
+    <layout class="QVBoxLayout" name="verticalLayout_6">
+     <item>
+      <widget class="QSpinBox" name="versionBox">
+       <property name="maximum">
+        <number>10000</number>
+       </property>
+       <property name="value">
+        <number>500</number>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </widget>
+   <widget class="QGroupBox" name="groupBox_6">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>90</y>
+      <width>87</width>
+      <height>53</height>
+     </rect>
+    </property>
+    <property name="title">
+     <string>PAK number</string>
+    </property>
+    <layout class="QVBoxLayout" name="verticalLayout_4">
+     <item>
+      <widget class="QSpinBox" name="PAK_number">
+       <property name="maximum">
+        <number>1000000</number>
+       </property>
+       <property name="value">
+        <number>1</number>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </widget>
+   <widget class="QGroupBox" name="Command">
+    <property name="geometry">
+     <rect>
+      <x>130</x>
+      <y>90</y>
+      <width>89</width>
+      <height>53</height>
+     </rect>
+    </property>
+    <property name="title">
+     <string>Command</string>
+    </property>
+    <layout class="QHBoxLayout" name="horizontalLayout">
+     <item>
+      <widget class="QComboBox" name="commandList">
+       <property name="currentText">
+        <string/>
+       </property>
+       <property name="currentIndex">
+        <number>-1</number>
+       </property>
+       <property name="maxCount">
+        <number>2147483647</number>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </widget>
+   <widget class="QGroupBox" name="groupBox_8">
+    <property name="geometry">
+     <rect>
+      <x>270</x>
+      <y>90</y>
+      <width>91</width>
+      <height>144</height>
+     </rect>
+    </property>
+    <property name="title">
+     <string>Options</string>
+    </property>
+    <layout class="QVBoxLayout" name="verticalLayout_5">
+     <item>
+      <layout class="QVBoxLayout" name="verticalLayout_3">
+       <item>
+        <widget class="QCheckBox" name="checkRESET">
+         <property name="text">
+          <string>  RESET</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="checkFILE">
+         <property name="text">
+          <string>  FILE</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="checkRAM">
+         <property name="text">
+          <string>  RAM</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="checkFLASH">
+         <property name="text">
+          <string>  FLASH</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="checkREPORT">
+         <property name="text">
+          <string>  REPORT</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </item>
+    </layout>
+   </widget>
+   <widget class="Line" name="line">
+    <property name="geometry">
+     <rect>
+      <x>400</x>
+      <y>0</y>
+      <width>20</width>
+      <height>521</height>
+     </rect>
+    </property>
+    <property name="orientation">
+     <enum>Qt::Vertical</enum>
+    </property>
+   </widget>
+   <zorder>Command</zorder>
+   <zorder>groupBox_5</zorder>
    <zorder>groupBox_3</zorder>
    <zorder>splitB</zorder>
    <zorder>layoutWidget</zorder>
-   <zorder>connectB</zorder>
-   <zorder>disconnectB</zorder>
    <zorder>groupBox_4</zorder>
-   <zorder>groupBox_4</zorder>
+   <zorder>checkRESET</zorder>
+   <zorder>checkFILE</zorder>
+   <zorder>checkRAM</zorder>
+   <zorder>checkFLASH</zorder>
+   <zorder>checkREPORT</zorder>
+   <zorder>groupBox_8</zorder>
+   <zorder>groupBox_6</zorder>
+   <zorder>line</zorder>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
  </widget>

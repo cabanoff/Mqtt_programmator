@@ -1,14 +1,14 @@
 import os
 from PyQt6.QtWidgets import QFileDialog
 from file_splitter import FileSplitter
-from file_uploader import FileUploader
+from mqtt_client import MQTTClient
 from view import MainWindow
 
 class MainApp:
     def __init__(self):
         self.view = MainWindow()
         self.splitter = FileSplitter()
-        self.uploader = None
+        self.my_mqtt_client = None
 
         # Connect UI signals to methods
         self.view.openFileSignal.connect(self.open_file_dialog)
@@ -17,6 +17,7 @@ class MainApp:
         self.view.connectSignal.connect(self.connect_to_server)
         self.view.disconnectSignal.connect(self.disconnect_from_server)
         self.view.uploadFilesSignal.connect(self.upload_files)
+        self.view.publishSignal.connect(self.publish_message)  # Publish Button
 
     def open_file_dialog(self):
         """Opens a file dialog and updates the view."""
@@ -54,51 +55,76 @@ class MainApp:
     
     def connect_to_server(self):
         """Connect to the MQTT server based on the selected option."""
-        if self.uploader:
+        if self.my_mqtt_client:
             self.view.show_message("Info", "Already connected.")
             return
 
         selected_server = self.view.get_selected_server()
+        version = self.view.get_version()  # Get version from QSpinBox
+        print(f"Version number is {version}")
         try:
-            self.uploader = FileUploader(server=selected_server, version=500)
-            self.uploader.connect()
+            self.my_mqtt_client = MQTTClient(selected_server, version)
+            self.my_mqtt_client.connect()
             self.view.show_message("Success", f"Connected to {selected_server} server.")
         except Exception as e:
             self.view.show_message("Error", str(e), error=True)
-            self.uploader = None
+            self.my_mqtt_client = None
 
     def disconnect_from_server(self):
         """Disconnect from the MQTT server."""
-        if not self.uploader:
+        if not self.my_mqtt_client:
             self.view.show_message("Info", "Not connected.")
             return
 
         try:
-            self.uploader.disconnect()
+            self.my_mqtt_client.disconnect()
             self.view.show_message("Success", "Disconnected from server.")
         except Exception as e:
             self.view.show_message("Error", str(e), error=True)
         finally:
-            self.uploader = None
+            self.my_mqtt_client = None
 
     def upload_files(self):
         """Uploads the split files to the connected MQTT server."""
-        if not self.uploader:
-            self.view.show_message("Error", "Please connect to the server first.", error=True)
+        if not self.my_mqtt_client:
+            self.view.show_message("Error", 
+                                   "Please connect to the server first.", 
+                                   error=True)
             return
 
         dest_folder = self.view.get_dest_folder()
         split_folder = os.path.join(dest_folder, "Split")
 
         if not os.path.exists(split_folder):
-            self.view.show_message("Error", "Split folder does not exist. Please split a file first.", error=True)
+            self.view.show_message("Error", 
+                                   "Split folder does not exist. \
+                                    Please split a file first.", 
+                                   error=True)
             return
 
         try:
-            self.uploader.upload_files(split_folder)
+            self.my_mqtt_client.upload_files(split_folder)
             self.view.show_message("Success", "All files uploaded successfully!")
         except Exception as e:
             self.view.show_message("Error", str(e), error=True)
+
+    def publish_message(self):
+        """Publishes a message to a topic based on pak_number."""
+        pak_number = self.view.get_pak_number()
+        topic = f"PAK_{pak_number}/IN/COMMAND"
+        message = "{\"run\": [\"VERSION\"]}"
+        print_message = self.view.get_options()
+        print(print_message)
+
+        try:
+            # Using publish_message method from MQTTClient
+            self.my_mqtt_client.publish_message(topic, message)  
+            self.view.show_message("Success", f"Message published to {topic}.")
+        except Exception as e:
+            self.view.show_message("Error", 
+                                   f"An error occurred while publishing: {str(e)}",
+                                    error=True)
+
 
     def run(self):
         self.view.show()

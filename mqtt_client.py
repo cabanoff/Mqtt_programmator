@@ -1,8 +1,9 @@
 import os
 import paho.mqtt.client as mqtt
 
-class FileUploader:
-    def __init__(self, server="wqtt", version=500):
+
+class MQTTClient:
+    def __init__(self, server="local", version=500):
         """
         Initialize the uploader with server and software version.
         """
@@ -61,3 +62,13 @@ class FileUploader:
         self.client.loop_stop()
         self.client.disconnect()
         print("Disconnected from MQTT broker.")
+
+    def publish_message(self, topic, message):
+        """Publishes a message to the given topic."""
+        if not self.client:
+            raise ConnectionError("Not connected to the MQTT broker.")
+
+        try:
+            self.client.publish(topic, message, qos=1, retain=False)
+        except Exception as e:
+            raise Exception(f"Failed to publish message: {str(e)}")
