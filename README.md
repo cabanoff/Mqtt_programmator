@@ -1,6 +1,10 @@
 # MQTT_GUI
 
 
+## To do list
+- [ ] Добавить сообщения и обрабоку ситуации, когда нет загружаемых .bin chunks
+- [ ] Контроль допустимых опций в командах
+- [ ] Добавить статус соединения в статусбар
 
 ## Getting started
 
@@ -44,9 +48,6 @@ Use the built-in continuous integration in GitLab.
 
 ***
 
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
 
 ## Suggestions for a good README
 

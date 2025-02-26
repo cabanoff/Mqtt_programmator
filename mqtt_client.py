@@ -3,12 +3,11 @@ import paho.mqtt.client as mqtt
 
 
 class MQTTClient:
-    def __init__(self, server="local", version=500):
+    def __init__(self, server="local"):
         """
         Initialize the uploader with server and software version.
         """
         self.server = server
-        self.version = version
         self.client = mqtt.Client(
             client_id="python_client",
             callback_api_version=mqtt.CallbackAPIVersion.VERSION2,
@@ -28,7 +27,7 @@ class MQTTClient:
 
         self.client.loop_start()
 
-    def upload_files(self, folder_path):
+    def upload_files(self, folder_path,version):
         """
         Uploads all .bin files from a given folder to the MQTT broker.
         """
@@ -48,7 +47,7 @@ class MQTTClient:
                     continue
 
                 if binary_data:
-                    topic = f"UPGRADE/VER{self.version}/{topic_name}"
+                    topic = f"UPGRADE/VER{version}/{topic_name}"
                     self.client.publish(topic, binary_data, qos=1, retain=True)
                 else:
                     print(f"Skipping {file_name}, empty file.")

@@ -8,33 +8,44 @@
     <x>0</x>
     <y>0</y>
     <width>828</width>
-    <height>517</height>
+    <height>565</height>
    </rect>
+  </property>
+  <property name="maximumSize">
+   <size>
+    <width>828</width>
+    <height>565</height>
+   </size>
   </property>
   <property name="windowTitle">
    <string notr="true">MQTT sender</string>
   </property>
   <widget class="QWidget" name="centralwidget">
-   <widget class="QPushButton" name="splitB">
-    <property name="geometry">
-     <rect>
-      <x>740</x>
-      <y>180</y>
-      <width>75</width>
-      <height>23</height>
-     </rect>
-    </property>
-    <property name="text">
-     <string>Split</string>
-    </property>
-   </widget>
+   <property name="sizePolicy">
+    <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+     <horstretch>0</horstretch>
+     <verstretch>0</verstretch>
+    </sizepolicy>
+   </property>
+   <property name="minimumSize">
+    <size>
+     <width>828</width>
+     <height>545</height>
+    </size>
+   </property>
+   <property name="maximumSize">
+    <size>
+     <width>828</width>
+     <height>545</height>
+    </size>
+   </property>
    <widget class="QWidget" name="layoutWidget">
     <property name="geometry">
      <rect>
       <x>450</x>
       <y>10</y>
       <width>351</width>
-      <height>124</height>
+      <height>179</height>
      </rect>
     </property>
     <layout class="QVBoxLayout" name="verticalLayout">
@@ -47,10 +58,10 @@
         <item row="0" column="0">
          <layout class="QHBoxLayout" name="horizontalLayout_2">
           <item>
-           <widget class="QLineEdit" name="findFileL"/>
+           <widget class="QLineEdit" name="findbinFileL"/>
           </item>
           <item>
-           <widget class="QPushButton" name="openFileB">
+           <widget class="QPushButton" name="openbinFileB">
             <property name="text">
              <string>Open</string>
             </property>
@@ -67,6 +78,13 @@
         <string>Destination folder </string>
        </property>
        <layout class="QGridLayout" name="gridLayout_2">
+        <item row="2" column="0">
+         <widget class="QPushButton" name="splitB">
+          <property name="text">
+           <string>Split</string>
+          </property>
+         </widget>
+        </item>
         <item row="0" column="0">
          <layout class="QHBoxLayout" name="horizontalLayout_3">
           <item>
@@ -81,6 +99,19 @@
           </item>
          </layout>
         </item>
+        <item row="1" column="0">
+         <spacer name="horizontalSpacer">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>40</width>
+            <height>20</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
        </layout>
       </widget>
      </item>
@@ -91,10 +122,10 @@
    <widget class="QGroupBox" name="groupBox_3">
     <property name="geometry">
      <rect>
-      <x>550</x>
-      <y>160</y>
-      <width>95</width>
-      <height>56</height>
+      <x>634</x>
+      <y>210</y>
+      <width>161</width>
+      <height>61</height>
      </rect>
     </property>
     <property name="title">
@@ -114,8 +145,8 @@
     <property name="geometry">
      <rect>
       <x>10</x>
-      <y>10</y>
-      <width>371</width>
+      <y>80</y>
+      <width>391</width>
       <height>61</height>
      </rect>
     </property>
@@ -152,13 +183,6 @@
          </property>
         </widget>
        </item>
-       <item>
-        <widget class="QPushButton" name="publishB">
-         <property name="text">
-          <string>Send </string>
-         </property>
-        </widget>
-       </item>
       </layout>
      </item>
     </layout>
@@ -166,10 +190,10 @@
    <widget class="QGroupBox" name="groupBox_5">
     <property name="geometry">
      <rect>
-      <x>450</x>
-      <y>160</y>
-      <width>75</width>
-      <height>53</height>
+      <x>540</x>
+      <y>210</y>
+      <width>91</width>
+      <height>61</height>
      </rect>
     </property>
     <property name="title">
@@ -182,72 +206,68 @@
         <number>10000</number>
        </property>
        <property name="value">
-        <number>500</number>
+        <number>0</number>
        </property>
       </widget>
      </item>
     </layout>
    </widget>
-   <widget class="QGroupBox" name="groupBox_6">
+   <widget class="Line" name="line">
+    <property name="geometry">
+     <rect>
+      <x>409</x>
+      <y>0</y>
+      <width>31</width>
+      <height>561</height>
+     </rect>
+    </property>
+    <property name="orientation">
+     <enum>Qt::Vertical</enum>
+    </property>
+   </widget>
+   <widget class="QTextBrowser" name="viewPublishing">
     <property name="geometry">
      <rect>
       <x>10</x>
-      <y>90</y>
-      <width>87</width>
-      <height>53</height>
+      <y>240</y>
+      <width>281</width>
+      <height>161</height>
      </rect>
     </property>
-    <property name="title">
-     <string>PAK number</string>
-    </property>
-    <layout class="QVBoxLayout" name="verticalLayout_4">
-     <item>
-      <widget class="QSpinBox" name="PAK_number">
-       <property name="maximum">
-        <number>1000000</number>
-       </property>
-       <property name="value">
-        <number>1</number>
-       </property>
-      </widget>
-     </item>
-    </layout>
    </widget>
-   <widget class="QGroupBox" name="Command">
+   <widget class="QPushButton" name="publishB">
     <property name="geometry">
      <rect>
-      <x>130</x>
-      <y>90</y>
-      <width>89</width>
-      <height>53</height>
+      <x>310</x>
+      <y>380</y>
+      <width>83</width>
+      <height>23</height>
      </rect>
     </property>
-    <property name="title">
-     <string>Command</string>
+    <property name="text">
+     <string>Publish</string>
     </property>
-    <layout class="QHBoxLayout" name="horizontalLayout">
-     <item>
-      <widget class="QComboBox" name="commandList">
-       <property name="currentText">
-        <string/>
-       </property>
-       <property name="currentIndex">
-        <number>-1</number>
-       </property>
-       <property name="maxCount">
-        <number>2147483647</number>
-       </property>
-      </widget>
-     </item>
-    </layout>
+   </widget>
+   <widget class="QPushButton" name="previewB">
+    <property name="geometry">
+     <rect>
+      <x>310</x>
+      <y>340</y>
+      <width>83</width>
+      <height>23</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Preview</string>
+    </property>
    </widget>
    <widget class="QGroupBox" name="groupBox_8">
     <property name="geometry">
      <rect>
-      <x>270</x>
-      <y>90</y>
-      <width>91</width>
-      <height>144</height>
+      <x>300</x>
+      <y>150</y>
+      <width>101</width>
+      <height>181</height>
      </rect>
     </property>
     <property name="title">
@@ -295,33 +315,223 @@
      </item>
     </layout>
    </widget>
-   <widget class="Line" name="line">
+   <widget class="QLabel" name="pubTopicLable">
     <property name="geometry">
      <rect>
-      <x>400</x>
-      <y>0</y>
-      <width>20</width>
-      <height>521</height>
+      <x>10</x>
+      <y>210</y>
+      <width>271</width>
+      <height>31</height>
      </rect>
     </property>
-    <property name="orientation">
-     <enum>Qt::Vertical</enum>
+    <property name="font">
+     <font>
+      <pointsize>10</pointsize>
+     </font>
+    </property>
+    <property name="text">
+     <string>Pub Topic:</string>
     </property>
    </widget>
-   <zorder>Command</zorder>
+   <widget class="QGroupBox" name="groupBox_9">
+    <property name="geometry">
+     <rect>
+      <x>450</x>
+      <y>210</y>
+      <width>81</width>
+      <height>61</height>
+     </rect>
+    </property>
+    <property name="title">
+     <string>Chunks</string>
+    </property>
+    <widget class="QLabel" name="ChunkNumLable">
+     <property name="geometry">
+      <rect>
+       <x>20</x>
+       <y>23</y>
+       <width>51</width>
+       <height>21</height>
+      </rect>
+     </property>
+     <property name="text">
+      <string>-</string>
+     </property>
+    </widget>
+   </widget>
+   <widget class="QLabel" name="subTopicLable">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>399</y>
+      <width>271</width>
+      <height>31</height>
+     </rect>
+    </property>
+    <property name="font">
+     <font>
+      <pointsize>10</pointsize>
+     </font>
+    </property>
+    <property name="text">
+     <string>Sub Topic:</string>
+    </property>
+   </widget>
+   <widget class="QTextBrowser" name="viewSubscription">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>430</y>
+      <width>391</width>
+      <height>111</height>
+     </rect>
+    </property>
+   </widget>
+   <widget class="QWidget" name="layoutWidget">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>150</y>
+      <width>281</width>
+      <height>61</height>
+     </rect>
+    </property>
+    <layout class="QHBoxLayout" name="horizontalLayout_6">
+     <item>
+      <widget class="QGroupBox" name="groupBox_6">
+       <property name="title">
+        <string>PAK number</string>
+       </property>
+       <layout class="QVBoxLayout" name="verticalLayout_4">
+        <item>
+         <widget class="QSpinBox" name="PAK_number">
+          <property name="maximum">
+           <number>1000000</number>
+          </property>
+          <property name="value">
+           <number>0</number>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+     <item>
+      <widget class="QGroupBox" name="Command">
+       <property name="title">
+        <string>Command</string>
+       </property>
+       <layout class="QVBoxLayout" name="verticalLayout_2">
+        <item>
+         <widget class="QComboBox" name="commandList">
+          <property name="currentText">
+           <string/>
+          </property>
+          <property name="currentIndex">
+           <number>-1</number>
+          </property>
+          <property name="maxCount">
+           <number>2147483647</number>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+     <item>
+      <widget class="QGroupBox" name="groupBox_7">
+       <property name="title">
+        <string>File name</string>
+       </property>
+       <layout class="QVBoxLayout" name="verticalLayout_8">
+        <item>
+         <widget class="QComboBox" name="filenameList">
+          <property name="currentText">
+           <string/>
+          </property>
+          <property name="currentIndex">
+           <number>-1</number>
+          </property>
+          <property name="maxCount">
+           <number>2147483647</number>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
+    <zorder>groupBox_7</zorder>
+    <zorder>Command</zorder>
+    <zorder>groupBox_6</zorder>
+   </widget>
+   <widget class="QWidget" name="layoutWidget">
+    <property name="geometry">
+     <rect>
+      <x>20</x>
+      <y>30</y>
+      <width>371</width>
+      <height>25</height>
+     </rect>
+    </property>
+    <layout class="QHBoxLayout" name="horizontalLayout">
+     <item>
+      <widget class="QLineEdit" name="findiniFileL"/>
+     </item>
+     <item>
+      <widget class="QPushButton" name="openiniFileB">
+       <property name="text">
+        <string>Open</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+    <zorder>findiniFileL</zorder>
+    <zorder>openiniFileB</zorder>
+   </widget>
+   <widget class="QPushButton" name="testB">
+    <property name="geometry">
+     <rect>
+      <x>590</x>
+      <y>380</y>
+      <width>91</width>
+      <height>71</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Test</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="label">
+    <property name="geometry">
+     <rect>
+      <x>20</x>
+      <y>10</y>
+      <width>71</width>
+      <height>16</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Find .ini file</string>
+    </property>
+   </widget>
+   <zorder>layoutWidget</zorder>
+   <zorder>layoutWidget</zorder>
+   <zorder>groupBox_9</zorder>
    <zorder>groupBox_5</zorder>
    <zorder>groupBox_3</zorder>
-   <zorder>splitB</zorder>
    <zorder>layoutWidget</zorder>
    <zorder>groupBox_4</zorder>
-   <zorder>checkRESET</zorder>
-   <zorder>checkFILE</zorder>
-   <zorder>checkRAM</zorder>
-   <zorder>checkFLASH</zorder>
-   <zorder>checkREPORT</zorder>
-   <zorder>groupBox_8</zorder>
-   <zorder>groupBox_6</zorder>
    <zorder>line</zorder>
+   <zorder>viewPublishing</zorder>
+   <zorder>publishB</zorder>
+   <zorder>previewB</zorder>
+   <zorder>groupBox_8</zorder>
+   <zorder>pubTopicLable</zorder>
+   <zorder>subTopicLable</zorder>
+   <zorder>viewSubscription</zorder>
+   <zorder>testB</zorder>
+   <zorder>label</zorder>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
  </widget>

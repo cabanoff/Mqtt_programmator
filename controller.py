@@ -2,30 +2,60 @@ import os
 from PyQt6.QtWidgets import QFileDialog
 from file_splitter import FileSplitter
 from mqtt_client import MQTTClient
+from make_json_message import MakeJSONMessage
 from view import MainWindow
 
 class MainApp:
     def __init__(self):
         self.view = MainWindow()
         self.splitter = FileSplitter()
+        self.json_maker = MakeJSONMessage()
         self.my_mqtt_client = None
+        self.chunk_count = None
+
 
         # Connect UI signals to methods
-        self.view.openFileSignal.connect(self.open_file_dialog)
+        self.view.openbinFileSignal.connect(self.open_bin_file_dialog)
         self.view.selectFolderSignal.connect(self.select_destination_folder)
+        self.view.openiniFileSignal.connect(self.open_ini_file_dialog)
         self.view.splitFileSignal.connect(self.split_file)
         self.view.connectSignal.connect(self.connect_to_server)
         self.view.disconnectSignal.connect(self.disconnect_from_server)
         self.view.uploadFilesSignal.connect(self.upload_files)
         self.view.publishSignal.connect(self.publish_message)  # Publish Button
+        self.view.previewSignal.connect(self.preview_message)  # Preview Button
 
-    def open_file_dialog(self):
+        self.view.testSignal.connect(self.testButton)
+        
+        # Initially disable the publish button
+        self.view.publishB.setEnabled(False)
+
+    def testButton(self):
+        print("TEST button is pressed")
+          
+
+    def open_bin_file_dialog(self):
         """Opens a file dialog and updates the view."""
+        print("Bin file dialog is opened")
         last_folder = self.view.settings.value("last_folder", os.path.expanduser("~"))
-        file_path, _ = QFileDialog.getOpenFileName(self.view, "Open File", last_folder, "BIN Files (*.bin);;All Files (*)")
+        file_path, _ = QFileDialog.getOpenFileName(self.view, "Open File", 
+                                                   last_folder, 
+                                                   "BIN Files (*.bin);;All Files (*)")
         
         if file_path:
-            self.view.set_file_path(file_path)
+            self.view.set_bin_file_path(file_path)
+            self.view.settings.setValue("last_folder", os.path.dirname(file_path))
+
+    def open_ini_file_dialog(self):
+        """Opens an .ini file dialog and updates the view."""
+        print("Ini file dialog is opened")
+        last_folder = self.view.settings.value("last_folder", os.path.expanduser("~"))
+        file_path, _ = QFileDialog.getOpenFileName(self.view, "Open File", 
+                                                   last_folder,
+                                                   "INI Files (*.ini);;All Files (*)")
+        
+        if file_path:
+            self.view.set_ini_file_path(file_path)
             self.view.settings.setValue("last_folder", os.path.dirname(file_path))
 
     def select_destination_folder(self):
@@ -47,8 +77,11 @@ class MainApp:
             return
 
         try:
-            split_folder, chunk_count = self.splitter.split_file(file_path, dest_folder)
-            self.view.show_message("Success", f"File split into {chunk_count} parts!\nSaved in: {split_folder}")
+            split_folder, self.chunk_count = self.splitter.split_file(file_path, 
+                                                                      dest_folder)
+            self.view.update_chunks_number(self.chunk_count)
+            self.view.show_message("Success", 
+                                   f"File split into {self.chunk_count} parts!\nSaved in: {split_folder}")
 
         except Exception as e:
             self.view.show_message("Error", str(e), error=True)
@@ -60,18 +93,19 @@ class MainApp:
             return
 
         selected_server = self.view.get_selected_server()
-        version = self.view.get_version()  # Get version from QSpinBox
-        print(f"Version number is {version}")
+        
         try:
-            self.my_mqtt_client = MQTTClient(selected_server, version)
+            self.my_mqtt_client = MQTTClient(selected_server)
             self.my_mqtt_client.connect()
             self.view.show_message("Success", f"Connected to {selected_server} server.")
+            self.view.publishB.setEnabled(True)
         except Exception as e:
             self.view.show_message("Error", str(e), error=True)
             self.my_mqtt_client = None
 
     def disconnect_from_server(self):
         """Disconnect from the MQTT server."""
+        self.view.publishB.setEnabled(False)
         if not self.my_mqtt_client:
             self.view.show_message("Info", "Not connected.")
             return
@@ -94,6 +128,7 @@ class MainApp:
 
         dest_folder = self.view.get_dest_folder()
         split_folder = os.path.join(dest_folder, "Split")
+        version = self.view.get_version()  # Get version from QSpinBox
 
         if not os.path.exists(split_folder):
             self.view.show_message("Error", 
@@ -103,7 +138,7 @@ class MainApp:
             return
 
         try:
-            self.my_mqtt_client.upload_files(split_folder)
+            self.my_mqtt_client.upload_files(split_folder,version)
             self.view.show_message("Success", "All files uploaded successfully!")
         except Exception as e:
             self.view.show_message("Error", str(e), error=True)
@@ -111,6 +146,7 @@ class MainApp:
     def publish_message(self):
         """Publishes a message to a topic based on pak_number."""
         pak_number = self.view.get_pak_number()
+        version = self.view.get_version()  # Get version from QSpinBox
         topic = f"PAK_{pak_number}/IN/COMMAND"
         message = "{\"run\": [\"VERSION\"]}"
         print_message = self.view.get_options()
@@ -124,6 +160,25 @@ class MainApp:
             self.view.show_message("Error", 
                                    f"An error occurred while publishing: {str(e)}",
                                     error=True)
+            
+    def preview_message(self):
+        """Prepare and show the message in QTextBrowser before publishing."""
+        pak_number = self.view.get_pak_number()
+        topic = f"PAK_{pak_number}/IN/COMMAND"
+        self.view.update_pub_topic_name(topic)
+        # Display the message in the QTextBrowser before publishing
+        valid,message = self.json_maker.make_command(
+                                command = self.view.get_selected_command(),
+                                version = self.view.get_version(),
+                                options = self.view.get_options(),
+                                chunks = self.chunk_count,
+                                filename = self.view.get_selected_filename()+".INI",
+                                file_contain = {"param1":"something",
+                                                    "param2":"something",
+                                                    "param2":"something",
+                                                })                                             
+        self.view.update_message_window(message)
+        return message
 
 
     def run(self):
