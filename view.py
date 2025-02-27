@@ -1,6 +1,7 @@
 from PyQt6 import QtWidgets, uic
 from PyQt6.QtWidgets import QMessageBox
 from PyQt6.QtCore import pyqtSignal, QSettings
+from json_highlighter import JsonHighlighter
 
 class MainWindow(QtWidgets.QMainWindow):
     openbinFileSignal = pyqtSignal()
@@ -48,6 +49,8 @@ class MainWindow(QtWidgets.QMainWindow):
         # Set the range for QSpinBox (0 to 10000) for version input
         # self.versionBox.setRange(0, 10000)
         self.versionBox.setValue(0)  # Default version set to 0
+
+        self.highlighter = JsonHighlighter(self.viewPublishing.document())
 
 
 
@@ -111,7 +114,12 @@ class MainWindow(QtWidgets.QMainWindow):
     
     def update_message_window(self, message):
         """Update the QTextBrowser with the message."""
-        self.viewPublishing.setText(message)  # viewPublishing is a QTextBrowser widget
+        # viewPublishing is a QTextBrowser widget
+        # higlighted text in json stile
+        self.viewPublishing.setPlainText(message)  
+        self.highlighter.setDocument(self.viewPublishing.document())
+        # Attach highlighter to the current document and highlight
+        self.highlighter.highlight()
 
     def update_chunks_number(self, number):
         self.ChunkNumLable.setText(str(number))  # ChunkNumLable is a QLable widget

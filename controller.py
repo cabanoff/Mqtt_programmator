@@ -145,21 +145,16 @@ class MainApp:
 
     def publish_message(self):
         """Publishes a message to a topic based on pak_number."""
-        pak_number = self.view.get_pak_number()
-        version = self.view.get_version()  # Get version from QSpinBox
-        topic = f"PAK_{pak_number}/IN/COMMAND"
-        message = "{\"run\": [\"VERSION\"]}"
-        print_message = self.view.get_options()
-        print(print_message)
-
-        try:
-            # Using publish_message method from MQTTClient
-            self.my_mqtt_client.publish_message(topic, message)  
-            self.view.show_message("Success", f"Message published to {topic}.")
-        except Exception as e:
-            self.view.show_message("Error", 
-                                   f"An error occurred while publishing: {str(e)}",
-                                    error=True)
+        valid, topic, message = self.preview_message()
+        if valid:
+            try:
+                # Using publish_message method from MQTTClient
+                self.my_mqtt_client.publish_message(topic, message)  
+                self.view.show_message("Success", f"Message published to {topic}.")
+            except Exception as e:
+                self.view.show_message("Error", 
+                                    f"An error occurred while publishing: {str(e)}",
+                                        error=True)
             
     def preview_message(self):
         """Prepare and show the message in QTextBrowser before publishing."""
@@ -173,12 +168,10 @@ class MainApp:
                                 options = self.view.get_options(),
                                 chunks = self.chunk_count,
                                 filename = self.view.get_selected_filename()+".INI",
-                                file_contain = {"param1":"something",
-                                                    "param2":"something",
-                                                    "param2":"something",
-                                                })                                             
+                                input_file = self.view.get_ini_file_path()
+                                )                                             
         self.view.update_message_window(message)
-        return message
+        return valid, topic, message
 
 
     def run(self):

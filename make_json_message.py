@@ -6,7 +6,7 @@ class MakeJSONMessage:
     def make_command(self, command: str, version:int = None, chunks:int = None, 
                     options:list = None,
                     filename:str = None,
-                    file_contain:dict = None) -> tuple:
+                    input_file:any = None) -> tuple:
         """
         Construct a JSON message based on the command and parameters.
         Returns (success: bool, message: str or error: str).
@@ -20,9 +20,15 @@ class MakeJSONMessage:
             message_structure["upg"] = {"VER": version, "CHUNKS": chunks}
             
         elif command in ("rw", "rwa"):
-            if not file_contain:
+            #if not os.path.isfile(input_file):
+            #    return False, f"Missing parameters for '{command}' command"
+            
+            original_json = self.read_json_from_ini(input_file)
+            if not original_json:
                 return False, f"Missing parameters for '{command}' command"
-            message_structure[command] = file_contain
+            
+            message_structure[command] = original_json
+                
             if filename:
                 message_structure["name"] = filename
 
@@ -41,7 +47,18 @@ class MakeJSONMessage:
         except TypeError as e:
             return False, f"Serialization error: {str(e)}"
                                  
-            
+    # Read JSON from .INI file
+    def read_json_from_ini(self,file_path):
+
+        try:
+            # with open(file_path, 'r', encoding='utf-8') as file:
+            with open(file_path, 'r') as file:
+                data = json.load(file)       # Load the entire JSON object
+        except FileNotFoundError:
+            print(f"Файл {file_path} не найден.")
+            data = None
+        finally:
+            return data                     # Fetch the specific key
 
 
             
