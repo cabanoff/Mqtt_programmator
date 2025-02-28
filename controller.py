@@ -97,6 +97,29 @@ class MainApp:
         except Exception as e:
             self.view.show_message("Error", str(e), error=True)
     
+    def handle_connection_update(self, success, message):
+        """Handle connection status updates"""
+        if success:
+            self.view.show_message("Success", message)
+            self.view.publishB.setEnabled(True)
+            self.view.uploadB.setEnabled(True)
+        else:
+            self.view.show_message("Error", message, error=True)
+            self.my_mqtt_client = None
+            self.view.publishB.setEnabled(False)
+            self.view.uploadB.setEnabled(False)
+
+    def handle_disconnection(self, message):
+        """Handle disconnection events"""
+        self.view.show_message("Info", message)
+        print("def handle_disconnection(self, message):")
+        self.view.publishB.setEnabled(False)
+        self.view.uploadB.setEnabled(False)
+        # self.my_mqtt_client = None
+
+    def handle_in_message(self, topic, payload):
+        print(f"📩 From topic {topic}: {payload}")
+
     def connect_to_server(self):
         """Connect to the MQTT server based on the selected option."""
         if self.my_mqtt_client:
@@ -107,31 +130,49 @@ class MainApp:
         
         try:
             self.my_mqtt_client = MQTTClient(selected_server)
+            # Connect MQTT client signals
+            self.my_mqtt_client.connection_status.connect(self.handle_connection_update)
+            self.my_mqtt_client.disconnection_status.connect(self.handle_disconnection)
+            self.my_mqtt_client.message_received.connect(self.handle_in_message)
             self.my_mqtt_client.connect()
-            self.view.show_message("Success", 
-                                   f"Connected to {selected_server} server."
-            )
-            self.view.publishB.setEnabled(True)
-            self.view.uploadB.setEnabled(True)
+            print("def connect_to_server(self): try:")
+            
         except Exception as e:
             self.view.show_message("Error", str(e), error=True)
+            print("def connect_to_server(self): except:")
             self.my_mqtt_client = None
+        if self.my_mqtt_client:
+            try:
+                pak_number = self.view.get_pak_number()
+                topic = f"PAK_{pak_number}/OUT/REPORT"
+                message = self.my_mqtt_client.subscribe(topic)
+                print(message)
+                self.view.update_sub_topic_name(topic)
+            except Exception as e:
+                self.view.show_message("Error", str(e), error=True)
+
 
     def disconnect_from_server(self):
         """Disconnect from the MQTT server."""
-        self.view.publishB.setEnabled(False)
-        self.view.uploadB.setEnabled(False)
         if not self.my_mqtt_client:
             self.view.show_message("Info", "Not connected.")
+            print(" def disconnect_from_server(self): if:")
             return
 
         try:
+            # Disconnect signals before deleting the object
+            self.my_mqtt_client.connection_status.disconnect(self.handle_connection_update)
+            self.my_mqtt_client.disconnection_status.disconnect(self.handle_disconnection)
+            self.my_mqtt_client.message_received.disconnect(self.handle_in_message)
             self.my_mqtt_client.disconnect()
-            self.view.show_message("Success", "Disconnected from server.")
+            self.view.show_message("Success", "Disconnected from server.") 
+            print(" def disconnect_from_server(self): try:")
         except Exception as e:
             self.view.show_message("Error", str(e), error=True)
+            print(" def disconnect_from_server(self): except:")
         finally:
             self.my_mqtt_client = None
+            print(" def disconnect_from_server(self): finally:")
 
     def upload_files(self):
         """Uploads the split files to the connected MQTT server."""

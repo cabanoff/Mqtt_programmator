@@ -124,6 +124,9 @@ class MainWindow(QtWidgets.QMainWindow):
     def update_chunks_number(self, number):
         self.ChunkNumLable.setText(str(number))  # ChunkNumLable is a QLable widget
 
-    def update_pub_topic_name(self, message):
+    def update_pub_topic_name(self, topic):
         """Update the QTextBrowser with the message."""
-        self.pubTopicLable.setText(f"Pub Topic: {message}")  # pubTopicLable is a QLable widget
+        self.pubTopicLable.setText(f"Pub Topic: {topic}")  # pubTopicLable is a QLable widget
+
+    def update_sub_topic_name(self,topic):
+        self.subTopicLable.setText(f"Sub Topic: {topic}")
