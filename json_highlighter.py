@@ -30,15 +30,6 @@ class JsonHighlighter(QSyntaxHighlighter):
             0
         ))
 
-
-        """ # Colons - White
-        format_colon = self.create_format("#FFFFFF")
-        self.highlighting_rules.append((
-            QRegularExpression(r":"),
-            format_colon,
-            0
-        )) """
-
         # All Numbers - Light Brown (default numbers)
         format_number = self.create_format("#CDA869")
         self.highlighting_rules.append((

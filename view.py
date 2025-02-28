@@ -66,8 +66,8 @@ class MainWindow(QtWidgets.QMainWindow):
         """Returns the selected command from the combo box."""
         return self.filenameList.currentText()
 
-    def get_file_path(self):
-        return self.findFileL.text().strip()
+    def get_bin_file_path(self):
+        return self.findbinFileL.text().strip()
     
     def get_ini_file_path(self):
         return self.findiniFileL.text().strip()

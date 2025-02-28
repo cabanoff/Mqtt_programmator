@@ -15,6 +15,29 @@ class MQTTClient:
             transport="tcp"
         )
 
+        self.connected = False
+        self.connection_error = None
+        # Set up MQTT client callbacks
+        self.client.on_connect = self._on_connect
+        self.client.on_disconnect = self._on_disconnect
+
+    def _on_connect(self, client, userdata, flags, reason_code, properties):
+        """Callback when the client connects to the broker."""
+        if reason_code.is_failure:
+            self.connected = False
+            self.connection_error = f"Connection failed: {reason_code}"
+            print(f"⚠️ Connection failed: {reason_code}")
+        else:
+            self.connected = True
+            self.connection_error = None
+            print(f"✅ Connected to {self.server} MQTT broker")
+    
+    def _on_disconnect(self, client, userdata, disconnect_flags, reason_code, properties):
+        """Callback when the client disconnects from the broker."""
+        self.connected = False
+        print(f"⚠️ Disconnected from broker. Reason: {reason_code}")
+
+    
     def connect(self):
         """
         Establish connection to MQTT broker.
@@ -26,7 +49,22 @@ class MQTTClient:
             self.client.connect("localhost", port=1883, keepalive=60)
 
         self.client.loop_start()
-
+    
+    def subscribe(self,topic_name):
+        """
+        Subscribe to a topic if connected.
+        Returns success message or error reason.
+        """
+        if self.connected:
+            self.client.subscribe(topic_name)
+            return f"Subscribed to {self.server} broker topic '{topic_name}'"
+        else:
+            if self.connection_error:
+                return_message = self.connection_error
+            else:
+                return_message = "Not connected to broker"
+            return return_message
+        
     def upload_files(self, folder_path,version):
         """
         Uploads all .bin files from a given folder to the MQTT broker.
@@ -60,14 +98,9 @@ class MQTTClient:
         """
         self.client.loop_stop()
         self.client.disconnect()
-        print("Disconnected from MQTT broker.")
 
     def publish_message(self, topic, message):
         """Publishes a message to the given topic."""
-        if not self.client:
-            raise ConnectionError("Not connected to the MQTT broker.")
-
-        try:
-            self.client.publish(topic, message, qos=1, retain=False)
-        except Exception as e:
-            raise Exception(f"Failed to publish message: {str(e)}")
+        if not self.connected:
+            raise ConnectionError("Not connected to MQTT broker.")
+        self.client.publish(topic, message, qos=1, retain=False)

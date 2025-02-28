@@ -42,8 +42,8 @@
    <widget class="QWidget" name="layoutWidget">
     <property name="geometry">
      <rect>
-      <x>450</x>
-      <y>10</y>
+      <x>446</x>
+      <y>80</y>
       <width>351</width>
       <height>179</height>
      </rect>
@@ -122,8 +122,8 @@
    <widget class="QGroupBox" name="groupBox_3">
     <property name="geometry">
      <rect>
-      <x>634</x>
-      <y>210</y>
+      <x>630</x>
+      <y>280</y>
       <width>161</width>
       <height>61</height>
      </rect>
@@ -190,8 +190,8 @@
    <widget class="QGroupBox" name="groupBox_5">
     <property name="geometry">
      <rect>
-      <x>540</x>
-      <y>210</y>
+      <x>536</x>
+      <y>280</y>
       <width>91</width>
       <height>61</height>
      </rect>
@@ -368,8 +368,8 @@ background-color: rgb(43, 43, 43);
    <widget class="QGroupBox" name="groupBox_9">
     <property name="geometry">
      <rect>
-      <x>450</x>
-      <y>210</y>
+      <x>446</x>
+      <y>280</y>
       <width>81</width>
       <height>61</height>
      </rect>
@@ -417,6 +417,12 @@ background-color: rgb(43, 43, 43);
       <width>391</width>
       <height>111</height>
      </rect>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">QWidget {
+background-color: rgb(43, 43, 43);
+    color: #FFFFFF;
+}</string>
     </property>
    </widget>
    <widget class="QWidget" name="layoutWidget">
@@ -522,9 +528,9 @@ background-color: rgb(43, 43, 43);
    <widget class="QPushButton" name="testB">
     <property name="geometry">
      <rect>
-      <x>590</x>
-      <y>380</y>
-      <width>91</width>
+      <x>550</x>
+      <y>400</y>
+      <width>151</width>
       <height>71</height>
      </rect>
     </property>

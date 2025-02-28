@@ -29,6 +29,7 @@ class MainApp:
         
         # Initially disable the publish button
         self.view.publishB.setEnabled(False)
+        self.view.uploadB.setEnabled(False)
 
     def testButton(self):
         print("TEST button is pressed")
@@ -40,7 +41,8 @@ class MainApp:
         last_folder = self.view.settings.value("last_folder", os.path.expanduser("~"))
         file_path, _ = QFileDialog.getOpenFileName(self.view, "Open File", 
                                                    last_folder, 
-                                                   "BIN Files (*.bin);;All Files (*)")
+                                                   "BIN Files (*.bin);;All Files (*)"
+                        )
         
         if file_path:
             self.view.set_bin_file_path(file_path)
@@ -52,7 +54,8 @@ class MainApp:
         last_folder = self.view.settings.value("last_folder", os.path.expanduser("~"))
         file_path, _ = QFileDialog.getOpenFileName(self.view, "Open File", 
                                                    last_folder,
-                                                   "INI Files (*.ini);;All Files (*)")
+                                                   "INI Files (*.ini);;All Files (*)"
+                        )
         
         if file_path:
             self.view.set_ini_file_path(file_path)
@@ -61,7 +64,10 @@ class MainApp:
     def select_destination_folder(self):
         """Opens a folder selection dialog and updates the view."""
         last_folder = self.view.settings.value("dest_folder", os.path.expanduser("~"))
-        dest_folder = QFileDialog.getExistingDirectory(self.view, "Select Destination Folder", last_folder)
+        dest_folder = QFileDialog.getExistingDirectory(self.view, 
+                                                       "Select Destination Folder", 
+                                                       last_folder
+                    )
 
         if dest_folder:
             self.view.set_dest_folder(dest_folder)
@@ -69,11 +75,14 @@ class MainApp:
 
     def split_file(self):
         """Splits the selected file into chunks."""
-        file_path = self.view.get_file_path()
+        file_path = self.view.get_bin_file_path()
         dest_folder = self.view.get_dest_folder()
 
         if not file_path or not dest_folder:
-            self.view.show_message("Warning", "Please select both a file and a destination folder.", error=True)
+            self.view.show_message("Warning", 
+                                   "Please select both a file and a destination folder.", 
+                                   error=True
+            )
             return
 
         try:
@@ -81,7 +90,9 @@ class MainApp:
                                                                       dest_folder)
             self.view.update_chunks_number(self.chunk_count)
             self.view.show_message("Success", 
-                                   f"File split into {self.chunk_count} parts!\nSaved in: {split_folder}")
+                                   f"File split into {self.chunk_count} parts!\n \
+                                   Saved in: {split_folder}"
+            )
 
         except Exception as e:
             self.view.show_message("Error", str(e), error=True)
@@ -97,8 +108,11 @@ class MainApp:
         try:
             self.my_mqtt_client = MQTTClient(selected_server)
             self.my_mqtt_client.connect()
-            self.view.show_message("Success", f"Connected to {selected_server} server.")
+            self.view.show_message("Success", 
+                                   f"Connected to {selected_server} server."
+            )
             self.view.publishB.setEnabled(True)
+            self.view.uploadB.setEnabled(True)
         except Exception as e:
             self.view.show_message("Error", str(e), error=True)
             self.my_mqtt_client = None
@@ -106,6 +120,7 @@ class MainApp:
     def disconnect_from_server(self):
         """Disconnect from the MQTT server."""
         self.view.publishB.setEnabled(False)
+        self.view.uploadB.setEnabled(False)
         if not self.my_mqtt_client:
             self.view.show_message("Info", "Not connected.")
             return
@@ -154,7 +169,8 @@ class MainApp:
             except Exception as e:
                 self.view.show_message("Error", 
                                     f"An error occurred while publishing: {str(e)}",
-                                        error=True)
+                                    error=True
+                )
             
     def preview_message(self):
         """Prepare and show the message in QTextBrowser before publishing."""
@@ -169,7 +185,7 @@ class MainApp:
                                 chunks = self.chunk_count,
                                 filename = self.view.get_selected_filename()+".INI",
                                 input_file = self.view.get_ini_file_path()
-                                )                                             
+                        )                                             
         self.view.update_message_window(message)
         return valid, topic, message
 
