@@ -6,6 +6,7 @@ from json_highlighter import JsonHighlighter
 class MainWindow(QtWidgets.QMainWindow):
     openbinFileSignal = pyqtSignal()
     openiniFileSignal = pyqtSignal()
+    openMQTTFileSignal = pyqtSignal()
     selectFolderSignal = pyqtSignal()
     splitFileSignal = pyqtSignal()
     uploadFilesSignal = pyqtSignal()
@@ -27,6 +28,7 @@ class MainWindow(QtWidgets.QMainWindow):
         # Connect buttons to signals
         self.openbinFileB.clicked.connect(self.openbinFileSignal.emit)
         self.openiniFileB.clicked.connect(self.openiniFileSignal.emit)
+        self.openMQTTFileB.clicked.connect(self.openMQTTFileSignal.emit)
         self.setSplitB.clicked.connect(self.selectFolderSignal.emit)
         self.splitB.clicked.connect(self.splitFileSignal.emit)
         self.uploadB.clicked.connect(self.uploadFilesSignal.emit)  # Upload Button
@@ -38,7 +40,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.testB.clicked.connect(self.testSignal.emit)
 
         # Setup serverList ComboBox
-        self.serverList.addItems(["local","wqtt"])  
+        self.serverList.addItems(["local","remote"])  
 
         # Setup filename ComboBox
         self.filenameList.addItems(["CONFVARZ","MQTT"])
@@ -50,7 +52,8 @@ class MainWindow(QtWidgets.QMainWindow):
         # self.versionBox.setRange(0, 10000)
         self.versionBox.setValue(0)  # Default version set to 0
 
-        self.highlighter = JsonHighlighter(self.viewPublishing.document())
+        self.pub_highlighter = JsonHighlighter(self.viewPublishing.document())
+        self.sub_highlighter = JsonHighlighter(self.viewSubscription.document())
 
 
 
@@ -71,6 +74,9 @@ class MainWindow(QtWidgets.QMainWindow):
     
     def get_ini_file_path(self):
         return self.findiniFileL.text().strip()
+    
+    def get_mqtt_file_path(self):
+        return self.findMQTTFileL.text().strip()
 
 
     def get_dest_folder(self):
@@ -81,6 +87,9 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def set_ini_file_path(self, path):
         self.findiniFileL.setText(path)
+
+    def set_mqtt_file_path(self, path):
+        self.findMQTTFileL.setText(path)
 
     def set_dest_folder(self, path):
         self.setSplitL.setText(path)
@@ -112,21 +121,24 @@ class MainWindow(QtWidgets.QMainWindow):
             self.options.append("REPORT")
         return self.options
     
-    def update_message_window(self, message):
+    def update_message_window(self, message, type="pub"):
         """Update the QTextBrowser with the message."""
-        # viewPublishing is a QTextBrowser widget
-        # higlighted text in json stile
-        self.viewPublishing.setPlainText(message)  
-        self.highlighter.setDocument(self.viewPublishing.document())
-        # Attach highlighter to the current document and highlight
-        self.highlighter.highlight()
+        """Update the QTextBrowser with the message."""
+        if type == "pub":
+            self.viewPublishing.setPlainText(message)
+            self.pub_highlighter.setDocument(self.viewPublishing.document())
+            self.pub_highlighter.highlight()
+        else:
+            self.viewSubscription.setPlainText(message)
+            self.sub_highlighter.setDocument(self.viewSubscription.document())
+            self.sub_highlighter.highlight()
 
     def update_chunks_number(self, number):
         self.ChunkNumLable.setText(str(number))  # ChunkNumLable is a QLable widget
 
     def update_pub_topic_name(self, topic):
         """Update the QTextBrowser with the message."""
-        self.pubTopicLable.setText(f"Pub Topic: {topic}")  # pubTopicLable is a QLable widget
+        self.pubTopicLable.setText(f"🚀 Pub Topic: {topic}")  # pubTopicLable is a QLable widget
 
     def update_sub_topic_name(self,topic):
-        self.subTopicLable.setText(f"Sub Topic: {topic}")
+        self.subTopicLable.setText(f"📩 Sub Topic: {topic}")

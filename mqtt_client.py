@@ -11,12 +11,11 @@ class MQTTClient(QObject):
     message_received = pyqtSignal(str,bytes)
     topic_to_subscribe = ""
 
-    def __init__(self, server="local"):
+    def __init__(self):
         super().__init__()  # Initialize QObject
         """
         Initialize the uploader with server and software version.
         """
-        self.server = server
         self.connected = False
         self.connection_error = None
 
@@ -27,13 +26,15 @@ class MQTTClient(QObject):
             transport="tcp"
         )
 
+        self.keepalive = 60
+
         # Set up MQTT client callbacks
         self.client.on_connect = self._on_connect
         self.client.on_disconnect = self._on_disconnect
         self.client.on_message = self._on_message
 
         self.class_id = id(self)
-        print(f"Initialized: Class ID = {self.class_id}")
+        print(f"🍔 Initialized: Class ID = {self.class_id}")
 
     def _on_connect(self, client, userdata, flags, reason_code, properties):
         """Callback when the client connects to the broker."""
@@ -42,13 +43,13 @@ class MQTTClient(QObject):
             self.connection_error = f"Connection failed: {reason_code}"
             msg = f"Connection failed: {reason_code}"
             self.connection_status.emit(False, msg)
-            print(f"⚠️ Connection failed: {reason_code}")
+            print(f"⚠️ {msg}")
         else:
             msg = f"Connected to {self.server} server"
             self.connected = True
             self.connection_error = None
             self.connection_status.emit(True, msg)
-            print(f"✅ Connected to {self.server} MQTT broker")
+            print(f"✅ {msg}")
             if self.topic_to_subscribe:
                 self.client.subscribe(self.topic_to_subscribe,qos=1)
                 print(f"✅ Subscribed to {self.topic_to_subscribe}")
@@ -56,24 +57,26 @@ class MQTTClient(QObject):
     def _on_disconnect(self, client, userdata, disconnect_flags, reason_code, properties):
         """Callback when the client disconnects from the broker."""
         self.connected = False
-        msg = f"Disconnected: {reason_code}"
+        msg = f"Disconnected from {self.server}. Reason: {reason_code}"
         self.disconnection_status.emit(msg)
-        print(f"⚠️ Disconnected from broker. Reason: {reason_code}")
+        print(f"⚠️ {msg}")
 
     def _on_message(self, client, userdata, message):
         """Handle incoming messages and emit signal"""
         self.message_received.emit(message.topic, message.payload)
 
     
-    def connect(self):
+    def connect(self,server = "local", 
+                username = "", password = "", port = 1883):
+
+        self.server = "localhost" if server == "local" else server
+        
         """
         Establish connection to MQTT broker.
         """
-        if self.server == "wqtt":
-            self.client.username_pw_set(username="u_0HKHKI", password="gO6Ifiva")
-            self.client.connect("m1.wqtt.ru", port=11126, keepalive=60)
-        else:
-            self.client.connect("localhost", port=1883, keepalive=60)
+
+        self.client.username_pw_set(username=username, password=password)
+        self.client.connect(host=self.server, port=port, keepalive=self.keepalive)
 
         self.client.loop_start()
     
@@ -120,9 +123,11 @@ class MQTTClient(QObject):
             raise ConnectionError("Not connected to MQTT broker.")
         self.client.publish(topic, message, qos=1, retain=False)
 
+    def is_connected(self):
+        return self.client.is_connected()
+
     def __del__(self):
-        print(f"Deleted: Class ID = {id(self)}")
-        # Define new signals for connection events
+        print(f"❌ Deleted: Class ID = {id(self)}")
   
 
 

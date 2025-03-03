@@ -1,6 +1,6 @@
 
 from PyQt6.QtGui import QSyntaxHighlighter, QTextCharFormat, QColor, QTextDocument
-from PyQt6.QtCore import QRegularExpression  # <-- Fixed import
+from PyQt6.QtCore import QRegularExpression  
 
 class JsonHighlighter(QSyntaxHighlighter):
     def __init__(self, parent=None):

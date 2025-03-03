@@ -55,11 +55,32 @@ class MakeJSONMessage:
             with open(file_path, 'r') as file:
                 data = json.load(file)       # Load the entire JSON object
         except FileNotFoundError:
-            print(f"Файл {file_path} не найден.")
+            print(f"File {file_path} is not found.")
             data = None
         finally:
             return data                     # Fetch the specific key
 
+    def read_settings_from_mqtt(self, file_path):
+        defaults = {
+            "MQTT_ADDR": "",
+            "MQTT_PORT": 0,
+            "MQTT_USER": "",
+            "MQTT_PSWD": ""
+        }
 
-            
-            
+        try:
+            with open(file_path, 'r') as file:
+                data = json.load(file)
+                settings = {
+                    key: data.get(key, default) 
+                    for key, default in defaults.items()
+                }
+            return True, *settings.values()
+        except FileNotFoundError:
+            print(f"File {file_path} not found.")
+        except json.JSONDecodeError:
+            print(f"Error decoding JSON from {file_path}.")
+        
+        return False, *defaults.values()
+
+     

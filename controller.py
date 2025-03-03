@@ -10,7 +10,6 @@ class MainApp:
         self.view = MainWindow()
         self.splitter = FileSplitter()
         self.json_maker = MakeJSONMessage()
-        self.my_mqtt_client = None
         self.chunk_count = None
 
 
@@ -18,6 +17,7 @@ class MainApp:
         self.view.openbinFileSignal.connect(self.open_bin_file_dialog)
         self.view.selectFolderSignal.connect(self.select_destination_folder)
         self.view.openiniFileSignal.connect(self.open_ini_file_dialog)
+        self.view.openMQTTFileSignal.connect(self.open_mqtt_file_dialog)
         self.view.splitFileSignal.connect(self.split_file)
         self.view.connectSignal.connect(self.connect_to_server)
         self.view.disconnectSignal.connect(self.disconnect_from_server)
@@ -31,6 +31,11 @@ class MainApp:
         self.view.publishB.setEnabled(False)
         self.view.uploadB.setEnabled(False)
 
+        self.my_mqtt_client = MQTTClient()
+        self.my_mqtt_client.connection_status.connect(self.handle_connection_update)
+        self.my_mqtt_client.disconnection_status.connect(self.handle_disconnection)
+        self.my_mqtt_client.message_received.connect(self.handle_in_message)
+
     def testButton(self):
         print("TEST button is pressed")
           
@@ -38,36 +43,68 @@ class MainApp:
     def open_bin_file_dialog(self):
         """Opens a file dialog and updates the view."""
         print("Bin file dialog is opened")
-        last_folder = self.view.settings.value("last_folder", os.path.expanduser("~"))
-        file_path, _ = QFileDialog.getOpenFileName(self.view, "Open File", 
+        last_folder = self.view.settings.value("last_bin_folder", 
+                                               os.path.expanduser("~"))
+        file_path, _ = QFileDialog.getOpenFileName(self.view, "Open bin File", 
                                                    last_folder, 
-                                                   "BIN Files (*.bin);;All Files (*)"
-                        )
+                                                   "BIN Files (*.bin);;All Files (*)")
         
         if file_path:
             self.view.set_bin_file_path(file_path)
-            self.view.settings.setValue("last_folder", os.path.dirname(file_path))
+            self.view.settings.setValue("last_bin_folder", os.path.dirname(file_path))
 
     def open_ini_file_dialog(self):
         """Opens an .ini file dialog and updates the view."""
         print("Ini file dialog is opened")
-        last_folder = self.view.settings.value("last_folder", os.path.expanduser("~"))
-        file_path, _ = QFileDialog.getOpenFileName(self.view, "Open File", 
-                                                   last_folder,
-                                                   "INI Files (*.ini);;All Files (*)"
-                        )
+        last_folder = self.view.settings.value("last_ini_folder", 
+                                               os.path.expanduser("~"))
+        file_path, _ = QFileDialog.getOpenFileName(self.view, "Open INI File", 
+                                                   last_folder,"INI Files (*.ini)")
         
         if file_path:
             self.view.set_ini_file_path(file_path)
-            self.view.settings.setValue("last_folder", os.path.dirname(file_path))
+            self.view.settings.setValue("last_ini_folder", os.path.dirname(file_path))
+
+    def open_mqtt_file_dialog(self):
+        """Find file with mqtt settings in json format"""
+        last_folder = self.view.settings.value("last_mqtt_folder", 
+                                               os.path.expanduser("~"))
+        file_path, _ = QFileDialog.getOpenFileName(self.view, "Open MQTT file", 
+                                                   last_folder,"INI Files (*.ini)")
+        
+        if file_path:
+            self.view.set_mqtt_file_path(file_path)
+            self.view.settings.setValue("last_mqtt_folder", os.path.dirname(file_path))
+        
+        self.get_mqtt_from_file(file_path)
+        
+    
+    def get_mqtt_from_file(self,file_path,show_mess = True ):
+        mqtt_parameters = self.json_maker.read_settings_from_mqtt(file_path)
+        valid,self.server,self.port,self.username,self.password = mqtt_parameters
+
+        if valid and self.port and self.server and show_mess:
+            self.view.show_message(
+                "Success",
+f"""Settings of MQTT server: 
+server   - {self.server}
+port     - {self.port}
+username - {self.username}
+password - {self.password}"""
+            )
+        else:
+            self.view.show_message("Error",
+                                   "File is not found or doesn't have needed parameters")
+
 
     def select_destination_folder(self):
         """Opens a folder selection dialog and updates the view."""
         last_folder = self.view.settings.value("dest_folder", os.path.expanduser("~"))
-        dest_folder = QFileDialog.getExistingDirectory(self.view, 
-                                                       "Select Destination Folder", 
-                                                       last_folder
-                    )
+        dest_folder = QFileDialog.getExistingDirectory(
+            self.view, 
+            "Select Destination Folder", 
+            last_folder
+        )
 
         if dest_folder:
             self.view.set_dest_folder(dest_folder)
@@ -105,7 +142,6 @@ class MainApp:
             self.view.uploadB.setEnabled(True)
         else:
             self.view.show_message("Error", message, error=True)
-            self.my_mqtt_client = None
             self.view.publishB.setEnabled(False)
             self.view.uploadB.setEnabled(False)
 
@@ -115,68 +151,58 @@ class MainApp:
         print("def handle_disconnection(self, message):")
         self.view.publishB.setEnabled(False)
         self.view.uploadB.setEnabled(False)
-        # self.my_mqtt_client = None
 
     def handle_in_message(self, topic, payload):
-        print(f"📩 From topic {topic}: {payload}")
+        message = str(payload,encoding='utf-8')
+        self.view.update_message_window(message,type="sub")
+        #print(f"📩 From topic {topic}")
+        #print(message)
 
     def connect_to_server(self):
         """Connect to the MQTT server based on the selected option."""
-        if self.my_mqtt_client:
+        if self.my_mqtt_client.is_connected():
             self.view.show_message("Info", "Already connected.")
             return
-
-        selected_server = self.view.get_selected_server()
         
         try:
-            self.my_mqtt_client = MQTTClient(selected_server)
             # Connect MQTT client signals
-            self.my_mqtt_client.connection_status.connect(self.handle_connection_update)
-            self.my_mqtt_client.disconnection_status.connect(self.handle_disconnection)
-            self.my_mqtt_client.message_received.connect(self.handle_in_message)
-            self.my_mqtt_client.connect()
-            print("def connect_to_server(self): try:")
+            if self.view.get_selected_server() == "local":
+                self.my_mqtt_client.connect(server = "local",
+                                            username="",
+                                            password="",
+                                            port=1883)
+            else:
+                input_file = self.view.get_mqtt_file_path()
+                self.get_mqtt_from_file(input_file,show_mess = False)
+                self.my_mqtt_client.connect(server = self.server,
+                                            username=self.username,
+                                            password=self.password,
+                                            port=self.port)
             
         except Exception as e:
             self.view.show_message("Error", str(e), error=True)
-            print("def connect_to_server(self): except:")
-            self.my_mqtt_client = None
-        if self.my_mqtt_client:
-            try:
-                pak_number = self.view.get_pak_number()
-                topic = f"PAK_{pak_number}/OUT/REPORT"
-                message = self.my_mqtt_client.subscribe(topic)
-                print(message)
-                self.view.update_sub_topic_name(topic)
-            except Exception as e:
-                self.view.show_message("Error", str(e), error=True)
-
+           
+        pak_number = self.view.get_pak_number()
+        topic = f"PAK_{pak_number}/OUT/REPORT"
+        self.my_mqtt_client.subscribe(topic)
+        self.view.update_sub_topic_name(topic)
 
     def disconnect_from_server(self):
         """Disconnect from the MQTT server."""
-        if not self.my_mqtt_client:
+        if not self.my_mqtt_client.is_connected():
             self.view.show_message("Info", "Not connected.")
-            print(" def disconnect_from_server(self): if:")
             return
 
         try:
-            # Disconnect signals before deleting the object
-            self.my_mqtt_client.connection_status.disconnect(self.handle_connection_update)
-            self.my_mqtt_client.disconnection_status.disconnect(self.handle_disconnection)
-            self.my_mqtt_client.message_received.disconnect(self.handle_in_message)
             self.my_mqtt_client.disconnect()
             self.view.show_message("Success", "Disconnected from server.") 
-            print(" def disconnect_from_server(self): try:")
         except Exception as e:
             self.view.show_message("Error", str(e), error=True)
-            print(" def disconnect_from_server(self): except:")
-        finally:
-            self.my_mqtt_client = None
-            print(" def disconnect_from_server(self): finally:")
+
 
     def upload_files(self):
         """Uploads the split files to the connected MQTT server."""
-        if not self.my_mqtt_client:
+        if not self.my_mqtt_client.is_connected():
             self.view.show_message("Error", 
                                    "Please connect to the server first.", 
                                    error=True)
@@ -210,8 +236,7 @@ class MainApp:
             except Exception as e:
                 self.view.show_message("Error", 
                                     f"An error occurred while publishing: {str(e)}",
-                                    error=True
-                )
+                                    error=True)
             
     def preview_message(self):
         """Prepare and show the message in QTextBrowser before publishing."""
@@ -227,7 +252,7 @@ class MainApp:
                                 filename = self.view.get_selected_filename()+".INI",
                                 input_file = self.view.get_ini_file_path()
                         )                                             
-        self.view.update_message_window(message)
+        self.view.update_message_window(message,type="pub")
         return valid, topic, message
 
 

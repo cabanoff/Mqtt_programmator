@@ -43,19 +43,42 @@
     <property name="geometry">
      <rect>
       <x>446</x>
-      <y>80</y>
+      <y>10</y>
       <width>351</width>
-      <height>179</height>
+      <height>251</height>
      </rect>
     </property>
     <layout class="QVBoxLayout" name="verticalLayout">
+     <item>
+      <widget class="QGroupBox" name="groupBox_10">
+       <property name="title">
+        <string>MQTT server settings</string>
+       </property>
+       <layout class="QGridLayout" name="gridLayout_3">
+        <item row="0" column="0">
+         <layout class="QHBoxLayout" name="horizontalLayout_7">
+          <item>
+           <widget class="QLineEdit" name="findMQTTFileL"/>
+          </item>
+          <item>
+           <widget class="QPushButton" name="openMQTTFileB">
+            <property name="text">
+             <string>Open</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+       </layout>
+      </widget>
+     </item>
      <item>
       <widget class="QGroupBox" name="groupBox">
        <property name="title">
         <string>Find .bin file </string>
        </property>
        <layout class="QGridLayout" name="gridLayout">
-        <item row="0" column="0">
+        <item row="1" column="0">
          <layout class="QHBoxLayout" name="horizontalLayout_2">
           <item>
            <widget class="QLineEdit" name="findbinFileL"/>
@@ -118,6 +141,7 @@
     </layout>
     <zorder>groupBox_2</zorder>
     <zorder>groupBox</zorder>
+    <zorder>groupBox_10</zorder>
    </widget>
    <widget class="QGroupBox" name="groupBox_3">
     <property name="geometry">
@@ -362,7 +386,7 @@ background-color: rgb(43, 43, 43);
      </font>
     </property>
     <property name="text">
-     <string>Pub Topic:</string>
+     <string/>
     </property>
    </widget>
    <widget class="QGroupBox" name="groupBox_9">
@@ -396,7 +420,7 @@ background-color: rgb(43, 43, 43);
      <rect>
       <x>10</x>
       <y>399</y>
-      <width>271</width>
+      <width>291</width>
       <height>31</height>
      </rect>
     </property>
@@ -406,7 +430,7 @@ background-color: rgb(43, 43, 43);
      </font>
     </property>
     <property name="text">
-     <string>Sub Topic:</string>
+     <string/>
     </property>
    </widget>
    <widget class="QTextBrowser" name="viewSubscription">
@@ -529,7 +553,7 @@ background-color: rgb(43, 43, 43);
     <property name="geometry">
      <rect>
       <x>550</x>
-      <y>400</y>
+      <y>360</y>
       <width>151</width>
       <height>71</height>
      </rect>
