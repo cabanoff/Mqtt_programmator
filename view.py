@@ -1,9 +1,14 @@
-from PyQt6 import QtWidgets, uic
+#ui from PyQt6 import QtWidgets, uic
+from PyQt6 import QtWidgets #py
+import design  #py
+
 from PyQt6.QtWidgets import QMessageBox
 from PyQt6.QtCore import pyqtSignal, QSettings
 from json_highlighter import JsonHighlighter
+import design  # Import the generated design.py file
 
-class MainWindow(QtWidgets.QMainWindow):
+#ui  class MainWindow(QtWidgets.QMainWindow):
+class MainWindow(QtWidgets.QMainWindow, design.Ui_MainWindow):
     openbinFileSignal = pyqtSignal()
     openiniFileSignal = pyqtSignal()
     openMQTTFileSignal = pyqtSignal()
@@ -14,13 +19,14 @@ class MainWindow(QtWidgets.QMainWindow):
     disconnectSignal = pyqtSignal()
     publishSignal = pyqtSignal()
     previewSignal = pyqtSignal()
+    selectCommand = pyqtSignal()
+ 
 
-    testSignal = pyqtSignal()
-    
 
     def __init__(self):
         super().__init__()
-        uic.loadUi("design.ui", self)
+        #ui uic.loadUi("design.ui", self)
+        self.setupUi(self)  #py
 
         # Persistent settings
         self.settings = QSettings("MyApp", "MQTT send")
@@ -36,8 +42,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.disconnectB.clicked.connect(self.disconnectSignal.emit)
         self.publishB.clicked.connect(self.publishSignal.emit)  # Publish Button
         self.previewB.clicked.connect(self.previewSignal.emit)
-       
-        self.testB.clicked.connect(self.testSignal.emit)
+        self.commandList.currentIndexChanged.connect(self.selectCommand.emit)
 
         # Setup serverList ComboBox
         self.serverList.addItems(["local","remote"])  
@@ -47,6 +52,12 @@ class MainWindow(QtWidgets.QMainWindow):
 
         # Setup commandList ComboBox
         self.commandList.addItems(["run","upg","rw","rwa"])  
+
+        # Set options init state for run command
+        self.checkFILE.setEnabled(False)
+        self.checkRAM.setEnabled(False)
+        self.checkFLASH.setEnabled(False)
+
 
         # Set the range for QSpinBox (0 to 10000) for version input
         # self.versionBox.setRange(0, 10000)
@@ -109,29 +120,34 @@ class MainWindow(QtWidgets.QMainWindow):
     def get_options(self):
         """Get optoions for command publishing"""
         self.options = []
-        if self.checkRESET.isChecked():
+        if self.checkRESET.isChecked() and self.checkRESET.isEnabled():
             self.options.append("RESET")
-        if self.checkFILE.isChecked():
+        if self.checkFILE.isChecked() and self.checkFILE.isEnabled():
             self.options.append("FILE")
-        if self.checkRAM.isChecked():
+        if self.checkRAM.isChecked() and self.checkRAM.isEnabled():
             self.options.append("RAM")
-        if self.checkFLASH.isChecked():
+        if self.checkFLASH.isChecked() and self.checkFLASH.isEnabled():
             self.options.append("FLASH")
-        if self.checkREPORT.isChecked():
+        if self.checkREPORT.isChecked() and self.checkREPORT.isEnabled():
             self.options.append("REPORT")
+        if self.checkVERSION.isChecked() and self.checkVERSION.isEnabled():
+            self.options.append("VERSION")
         return self.options
     
     def update_message_window(self, message, type="pub"):
         """Update the QTextBrowser with the message."""
-        """Update the QTextBrowser with the message."""
+        # type ["pub","sub","log"]
         if type == "pub":
             self.viewPublishing.setPlainText(message)
             self.pub_highlighter.setDocument(self.viewPublishing.document())
             self.pub_highlighter.highlight()
-        else:
+        elif type == "sub":
             self.viewSubscription.setPlainText(message)
             self.sub_highlighter.setDocument(self.viewSubscription.document())
             self.sub_highlighter.highlight()
+        else:
+            self.viewLogs.append(message)
+
 
     def update_chunks_number(self, number):
         self.ChunkNumLable.setText(str(number))  # ChunkNumLable is a QLable widget

@@ -367,6 +367,13 @@ background-color: rgb(43, 43, 43);
          </property>
         </widget>
        </item>
+       <item>
+        <widget class="QCheckBox" name="checkVERSION">
+         <property name="text">
+          <string>  VERSION</string>
+         </property>
+        </widget>
+       </item>
       </layout>
      </item>
     </layout>
@@ -549,19 +556,6 @@ background-color: rgb(43, 43, 43);
      </item>
     </layout>
    </widget>
-   <widget class="QPushButton" name="testB">
-    <property name="geometry">
-     <rect>
-      <x>550</x>
-      <y>360</y>
-      <width>151</width>
-      <height>71</height>
-     </rect>
-    </property>
-    <property name="text">
-     <string>Test</string>
-    </property>
-   </widget>
    <widget class="QLabel" name="label">
     <property name="geometry">
      <rect>
@@ -573,6 +567,66 @@ background-color: rgb(43, 43, 43);
     </property>
     <property name="text">
      <string>Find .ini file</string>
+    </property>
+   </widget>
+   <widget class="QTextBrowser" name="viewLogs">
+    <property name="geometry">
+     <rect>
+      <x>450</x>
+      <y>370</y>
+      <width>351</width>
+      <height>171</height>
+     </rect>
+    </property>
+    <property name="sizePolicy">
+     <sizepolicy hsizetype="Expanding" vsizetype="Ignored">
+      <horstretch>0</horstretch>
+      <verstretch>0</verstretch>
+     </sizepolicy>
+    </property>
+    <property name="font">
+     <font>
+      <family>MS Shell Dlg 2</family>
+      <pointsize>9</pointsize>
+      <weight>75</weight>
+      <italic>false</italic>
+      <bold>true</bold>
+      <stylestrategy>PreferDefault</stylestrategy>
+      <kerning>true</kerning>
+     </font>
+    </property>
+    <property name="autoFillBackground">
+     <bool>true</bool>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">QWidget {
+background-color: rgb(43, 43, 43);
+color: rgb(0, 170, 0);
+}</string>
+    </property>
+    <property name="horizontalScrollBarPolicy">
+     <enum>Qt::ScrollBarAsNeeded</enum>
+    </property>
+    <property name="sizeAdjustPolicy">
+     <enum>QAbstractScrollArea::AdjustToContents</enum>
+    </property>
+   </widget>
+   <widget class="QLabel" name="logsLable">
+    <property name="geometry">
+     <rect>
+      <x>450</x>
+      <y>340</y>
+      <width>351</width>
+      <height>31</height>
+     </rect>
+    </property>
+    <property name="font">
+     <font>
+      <pointsize>10</pointsize>
+     </font>
+    </property>
+    <property name="text">
+     <string>  Logs from Server</string>
     </property>
    </widget>
    <zorder>layoutWidget</zorder>
@@ -590,8 +644,9 @@ background-color: rgb(43, 43, 43);
    <zorder>pubTopicLable</zorder>
    <zorder>subTopicLable</zorder>
    <zorder>viewSubscription</zorder>
-   <zorder>testB</zorder>
    <zorder>label</zorder>
+   <zorder>viewLogs</zorder>
+   <zorder>logsLable</zorder>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
  </widget>

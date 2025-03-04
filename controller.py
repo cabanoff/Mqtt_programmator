@@ -4,6 +4,10 @@ from file_splitter import FileSplitter
 from mqtt_client import MQTTClient
 from make_json_message import MakeJSONMessage
 from view import MainWindow
+import settings  
+import logging
+
+logger = logging.getLogger('my_logger')
 
 class MainApp:
     def __init__(self):
@@ -11,7 +15,6 @@ class MainApp:
         self.splitter = FileSplitter()
         self.json_maker = MakeJSONMessage()
         self.chunk_count = None
-
 
         # Connect UI signals to methods
         self.view.openbinFileSignal.connect(self.open_bin_file_dialog)
@@ -25,8 +28,8 @@ class MainApp:
         self.view.publishSignal.connect(self.publish_message)  # Publish Button
         self.view.previewSignal.connect(self.preview_message)  # Preview Button
 
-        self.view.testSignal.connect(self.testButton)
-        
+        self.view.selectCommand.connect(self.comand_changed)
+     
         # Initially disable the publish button
         self.view.publishB.setEnabled(False)
         self.view.uploadB.setEnabled(False)
@@ -35,10 +38,9 @@ class MainApp:
         self.my_mqtt_client.connection_status.connect(self.handle_connection_update)
         self.my_mqtt_client.disconnection_status.connect(self.handle_disconnection)
         self.my_mqtt_client.message_received.connect(self.handle_in_message)
+        self.my_mqtt_client.log_received.connect(self.handle_log_message)
 
-    def testButton(self):
-        print("TEST button is pressed")
-          
+         
 
     def open_bin_file_dialog(self):
         """Opens a file dialog and updates the view."""
@@ -74,7 +76,8 @@ class MainApp:
         
         if file_path:
             self.view.set_mqtt_file_path(file_path)
-            self.view.settings.setValue("last_mqtt_folder", os.path.dirname(file_path))
+            self.view.settings.setValue("last_mqtt_folder", 
+                                        os.path.dirname(file_path))
         
         self.get_mqtt_from_file(file_path)
         
@@ -83,19 +86,16 @@ class MainApp:
         mqtt_parameters = self.json_maker.read_settings_from_mqtt(file_path)
         valid,self.server,self.port,self.username,self.password = mqtt_parameters
 
-        if valid and self.port and self.server and show_mess:
-            self.view.show_message(
-                "Success",
-f"""Settings of MQTT server: 
-server   - {self.server}
-port     - {self.port}
-username - {self.username}
-password - {self.password}"""
-            )
-        else:
+        if not valid or not self.port or not self.server:
             self.view.show_message("Error",
                                    "File is not found or doesn't have needed parameters")
-
+        elif show_mess:
+            s1 = "Settings of MQTT server: \n"
+            s2 = f"server   - {self.server} \n"
+            s3 = f"port     - {self.port} \n"
+            s4 = f"username - {self.username} \n"
+            s5 = f"password - {self.password} "
+            self.view.show_message( "Success", s1+s2+s3+s4+s5) 
 
     def select_destination_folder(self):
         """Opens a folder selection dialog and updates the view."""
@@ -147,8 +147,8 @@ password - {self.password}"""
 
     def handle_disconnection(self, message):
         """Handle disconnection events"""
-        self.view.show_message("Info", message)
-        print("def handle_disconnection(self, message):")
+        #self.view.show_message("Info", message)
+        logger.debug(message)
         self.view.publishB.setEnabled(False)
         self.view.uploadB.setEnabled(False)
 
@@ -157,6 +157,9 @@ password - {self.password}"""
         self.view.update_message_window(message,type="sub")
         #print(f"📩 From topic {topic}")
         #print(message)
+
+    def handle_log_message(self, message):
+        self.view.update_message_window(message,type="log")
 
     def connect_to_server(self):
         """Connect to the MQTT server based on the selected option."""
@@ -254,6 +257,17 @@ password - {self.password}"""
                         )                                             
         self.view.update_message_window(message,type="pub")
         return valid, topic, message
+
+    def comand_changed(self):
+        command = self.view.get_selected_command()
+        if command == "run" or command == "upg":
+            self.view.checkFILE.setEnabled(False)
+            self.view.checkRAM.setEnabled(False)
+            self.view.checkFLASH.setEnabled(False)
+        else :
+            self.view.checkFILE.setEnabled(True)
+            self.view.checkRAM.setEnabled(True)
+            self.view.checkFLASH.setEnabled(True)
 
 
     def run(self):

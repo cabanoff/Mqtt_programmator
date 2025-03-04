@@ -1,6 +1,11 @@
 import os
 import paho.mqtt.client as mqtt
 from PyQt6.QtCore import QObject, pyqtSignal
+import settings  
+import logging
+import datetime
+
+logger = logging.getLogger('my_logger')
 
 
 class MQTTClient(QObject):
@@ -9,6 +14,8 @@ class MQTTClient(QObject):
     connection_status = pyqtSignal(bool, str)  # (success, message)
     disconnection_status = pyqtSignal(str)     # (message)
     message_received = pyqtSignal(str,bytes)
+    log_received = pyqtSignal(str)
+
     topic_to_subscribe = ""
 
     def __init__(self):
@@ -28,13 +35,19 @@ class MQTTClient(QObject):
 
         self.keepalive = 60
 
+
+
         # Set up MQTT client callbacks
         self.client.on_connect = self._on_connect
         self.client.on_disconnect = self._on_disconnect
         self.client.on_message = self._on_message
+        self.client.on_log = self._on_log
+
+        # Enable verbose logging
+        self.client.enable_logger()
 
         self.class_id = id(self)
-        print(f"🍔 Initialized: Class ID = {self.class_id}")
+        logger.debug(f"🍔 Initialized: Class ID = {self.class_id}")
 
     def _on_connect(self, client, userdata, flags, reason_code, properties):
         """Callback when the client connects to the broker."""
@@ -43,27 +56,34 @@ class MQTTClient(QObject):
             self.connection_error = f"Connection failed: {reason_code}"
             msg = f"Connection failed: {reason_code}"
             self.connection_status.emit(False, msg)
-            print(f"⚠️ {msg}")
+            logger.debug(msg)
         else:
             msg = f"Connected to {self.server} server"
             self.connected = True
             self.connection_error = None
             self.connection_status.emit(True, msg)
-            print(f"✅ {msg}")
+            logger.info(msg)
             if self.topic_to_subscribe:
                 self.client.subscribe(self.topic_to_subscribe,qos=1)
-                print(f"✅ Subscribed to {self.topic_to_subscribe}")
+                logger.info(f"✅ Subscribed to {self.topic_to_subscribe}")
+
     
     def _on_disconnect(self, client, userdata, disconnect_flags, reason_code, properties):
         """Callback when the client disconnects from the broker."""
         self.connected = False
         msg = f"Disconnected from {self.server}. Reason: {reason_code}"
         self.disconnection_status.emit(msg)
-        print(f"⚠️ {msg}")
+        logger.info(f"✅ {msg}")
 
     def _on_message(self, client, userdata, message):
         """Handle incoming messages and emit signal"""
         self.message_received.emit(message.topic, message.payload)
+
+    def _on_log(self,client,userdata,level,buf):
+        """Capture Paho MQTT internal logs"""
+        timestamp = datetime.datetime.now().strftime("%H:%M:%S")
+        self.log_received.emit(f"{timestamp}:{buf}")
+        
 
     
     def connect(self,server = "local", 
@@ -99,16 +119,16 @@ class MQTTClient(QObject):
                     with open(file_path, "rb") as file:
                         binary_data = file.read()
                 except FileNotFoundError:
-                    print(f"File {file_path} not found.")
+                    logger.debug(f"⚠️File {file_path} not found.")
                     continue
 
                 if binary_data:
                     topic = f"UPGRADE/VER{version}/{topic_name}"
                     self.client.publish(topic, binary_data, qos=1, retain=True)
                 else:
-                    print(f"Skipping {file_name}, empty file.")
+                    logger.debug(f"Skipping {file_name}, empty file.")
 
-        print("All files uploaded successfully.")
+        logger.info("✅All files uploaded successfully.")
 
     def disconnect(self):
         """
@@ -127,7 +147,7 @@ class MQTTClient(QObject):
         return self.client.is_connected()
 
     def __del__(self):
-        print(f"❌ Deleted: Class ID = {id(self)}")
+        logger.debug(f"❌ Deleted: Class ID = {id(self)}")
   
 
 
