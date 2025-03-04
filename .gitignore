@@ -35,3 +35,5 @@ packages/
 __pycache__/
 .venv/
 Split/
+dist/
+build/
