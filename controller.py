@@ -29,10 +29,6 @@ class MainApp:
         self.view.previewSignal.connect(self.preview_message)  # Preview Button
 
         self.view.selectCommand.connect(self.comand_changed)
-     
-        # Initially disable the publish button
-        self.view.publishB.setEnabled(False)
-        self.view.uploadB.setEnabled(False)
 
         self.my_mqtt_client = MQTTClient()
         self.my_mqtt_client.connection_status.connect(self.handle_connection_update)
@@ -40,7 +36,12 @@ class MainApp:
         self.my_mqtt_client.message_received.connect(self.handle_in_message)
         self.my_mqtt_client.log_received.connect(self.handle_log_message)
 
-         
+        # Initially disable the publish button
+        #self.view.publishB.setEnabled(False)
+        #self.view.uploadB.setEnabled(False)
+        self.update_connect_status(False)
+
+
 
     def open_bin_file_dialog(self):
         """Opens a file dialog and updates the view."""
@@ -86,23 +87,29 @@ class MainApp:
         mqtt_parameters = self.json_maker.read_settings_from_mqtt(file_path)
         valid,self.server,self.port,self.username,self.password = mqtt_parameters
 
-        if not valid or not self.port or not self.server:
+        if not valid:
             self.view.show_message("Error",
-                                   "File is not found or doesn't have needed parameters")
+                                   f"Файл с настройками MQTT сервера не найден.")
+        elif not self.port or not self.server:
+            self.view.show_message("Error",
+                                   f"В файле с настройками MQTT сервера нет необходимых параметров.")
+
         elif show_mess:
-            s1 = "Settings of MQTT server: \n"
-            s2 = f"server   - {self.server} \n"
-            s3 = f"port     - {self.port} \n"
-            s4 = f"username - {self.username} \n"
-            s5 = f"password - {self.password} "
-            self.view.show_message( "Success", s1+s2+s3+s4+s5) 
+            message = (
+            "Настройки MQTT сервера:\n"
+            f"Server   - {self.server}\n"
+            f"Port     - {self.port}\n"
+            f"Username - {self.username}\n"
+            f"Password - {self.password}"
+            )
+            self.view.show_message("Success", message)
 
     def select_destination_folder(self):
         """Opens a folder selection dialog and updates the view."""
         last_folder = self.view.settings.value("dest_folder", os.path.expanduser("~"))
         dest_folder = QFileDialog.getExistingDirectory(
             self.view, 
-            "Select Destination Folder", 
+            "Выберите катоалог для хранения разбивки прошивки УСХОПД", 
             last_folder
         )
 
@@ -138,19 +145,17 @@ class MainApp:
         """Handle connection status updates"""
         if success:
             self.view.show_message("Success", message)
-            self.view.publishB.setEnabled(True)
-            self.view.uploadB.setEnabled(True)
+            self.update_connect_status(True)
         else:
             self.view.show_message("Error", message, error=True)
-            self.view.publishB.setEnabled(False)
-            self.view.uploadB.setEnabled(False)
+            self.update_connect_status(False)
 
     def handle_disconnection(self, message):
         """Handle disconnection events"""
         #self.view.show_message("Info", message)
         logger.debug(message)
-        self.view.publishB.setEnabled(False)
-        self.view.uploadB.setEnabled(False)
+        self.update_connect_status(False)
+       
 
     def handle_in_message(self, topic, payload):
         message = str(payload,encoding='utf-8')
@@ -268,6 +273,29 @@ class MainApp:
             self.view.checkFILE.setEnabled(True)
             self.view.checkRAM.setEnabled(True)
             self.view.checkFLASH.setEnabled(True)
+
+    def update_connect_status(self, status:bool,message = None):
+        name = self.my_mqtt_client.get_server()
+        dev_num = self.my_mqtt_client.get_pak_num()
+        if status:
+            self.view.publishB.setEnabled(True)
+            self.view.uploadB.setEnabled(True)
+            self.view.PAK_number.setEnabled(False)
+            self.view.update_statusbar(f"{name}: подключен","server")
+            try:
+                if message["CON"] == "ok":
+                    self.view.update_statusbar(f"ПАК-{dev_num}: подключен","device")
+                elif message["CON"] == "disconnect":
+                    self.view.update_statusbar(f"ПАК-{dev_num}: не подключен","device")
+            except:
+                self.view.update_statusbar(f"ПАК-{dev_num}: неизвестно","device")
+        else:
+            self.view.publishB.setEnabled(False)
+            self.view.uploadB.setEnabled(False)
+            self.view.PAK_number.setEnabled(True)
+            self.view.update_statusbar(f"{name}: не подключен","server")
+            self.view.update_statusbar(f"ПАК-{dev_num}: неизвестно","device")
+
 
 
     def run(self):

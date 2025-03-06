@@ -1,6 +1,8 @@
 #ui from PyQt6 import QtWidgets, uic
 from PyQt6 import QtWidgets #py
 import design  #py
+import resources
+from PyQt6.QtGui import QIcon #icon
 
 from PyQt6.QtWidgets import QMessageBox
 from PyQt6.QtCore import pyqtSignal, QSettings
@@ -27,6 +29,10 @@ class MainWindow(QtWidgets.QMainWindow, design.Ui_MainWindow):
         super().__init__()
         #ui uic.loadUi("design.ui", self)
         self.setupUi(self)  #py
+        #self.ui = design.Ui_MainWindow() #ico
+        #self.ui.setupUi(self)               #ico
+        # Set the window icon programmatically  #ico
+        # self.setWindowIcon(QIcon("app_icon.ico"))  #ico
 
         # Persistent settings
         self.settings = QSettings("MyApp", "MQTT send")
@@ -158,3 +164,10 @@ class MainWindow(QtWidgets.QMainWindow, design.Ui_MainWindow):
 
     def update_sub_topic_name(self,topic):
         self.subTopicLable.setText(f"📩 Sub Topic: {topic}")
+
+    def update_statusbar(self, message, type):
+        if type == "server":
+            self.serverLabel.setText(message)
+        if type == "device":
+            self.PAKlabel.setText(message)
+        

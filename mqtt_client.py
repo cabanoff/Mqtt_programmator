@@ -4,6 +4,7 @@ from PyQt6.QtCore import QObject, pyqtSignal
 import settings  
 import logging
 import datetime
+import re
 
 logger = logging.getLogger('my_logger')
 
@@ -34,6 +35,8 @@ class MQTTClient(QObject):
         )
 
         self.keepalive = 60
+
+        self.server = "localhost"
 
 
 
@@ -145,6 +148,15 @@ class MQTTClient(QObject):
 
     def is_connected(self):
         return self.client.is_connected()
+    
+    def get_server(self):
+        return self.server
+    
+    def get_pak_num(self):
+        match = re.search(r'_(\d+)/', self.topic_to_subscribe) 
+        if not match:
+           return 0
+        return int(match.group(1))
 
     def __del__(self):
         logger.debug(f"❌ Deleted: Class ID = {id(self)}")
