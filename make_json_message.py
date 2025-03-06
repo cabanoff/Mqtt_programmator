@@ -1,6 +1,9 @@
 import json
 import os
 from pathlib import Path
+import logging
+
+logger = logging.getLogger('my_logger')
 
 class MakeJSONMessage:
     def make_command(self, command: str, version:int = None, chunks:int = None, 
@@ -16,7 +19,8 @@ class MakeJSONMessage:
         # Validate command-specific parameters
         if command == "upg":
             if not version or not chunks:
-                return False, "Version and chunks are required for 'upg' command"
+                return False, "Для формирования клманды 'upg' \
+                требуется номер версии ПО УСХОПД и количество частей bin файла"
             message_structure["upg"] = {"VER": version, "CHUNKS": chunks}
             
         elif command in ("rw", "rwa"):
@@ -25,7 +29,7 @@ class MakeJSONMessage:
             
             original_json = self.read_json_from_ini(input_file)
             if not original_json:
-                return False, f"Missing parameters for '{command}' command"
+                return False, f"Выберите INI файл с настройками УСХОПД '{command}'"
             
             message_structure[command] = original_json
                 
@@ -34,7 +38,7 @@ class MakeJSONMessage:
 
         elif command == "run":
             if not options:
-                return False, "Options are required for 'run' command"
+                return False, "Для команды 'run' необходимы опции"
             message_structure["run"] = options
         
         # Add global options
@@ -45,7 +49,7 @@ class MakeJSONMessage:
         try:
             return True, json.dumps(message_structure, indent=2)
         except TypeError as e:
-            return False, f"Serialization error: {str(e)}"
+            return False, f"Ошибка преобразования в json: {str(e)}"
                                  
     # Read JSON from .INI file
     def read_json_from_ini(self,file_path):
@@ -55,7 +59,6 @@ class MakeJSONMessage:
             with open(file_path, 'r') as file:
                 data = json.load(file)       # Load the entire JSON object
         except FileNotFoundError:
-            print(f"File {file_path} is not found.")
             data = None
         finally:
             return data                     # Fetch the specific key
@@ -77,9 +80,9 @@ class MakeJSONMessage:
                 }
             return True, *settings.values()
         except FileNotFoundError:
-            print(f"File {file_path} not found.")
+            logger.debug(f"Файл {file_path} не найден.")
         except json.JSONDecodeError:
-            print(f"Error decoding JSON from {file_path}.")
+            logger.debug(f"Ошибка чтения json из файла {file_path}.")
         
         return False, *defaults.values()
 

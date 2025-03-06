@@ -2,9 +2,9 @@
 from PyQt6 import QtWidgets #py
 import design  #py
 import resources
-from PyQt6.QtGui import QIcon #icon
+from PyQt6.QtCore import QTimer, QTime
 
-from PyQt6.QtWidgets import QMessageBox
+from PyQt6.QtWidgets import QMessageBox,QLabel
 from PyQt6.QtCore import pyqtSignal, QSettings
 from json_highlighter import JsonHighlighter
 import design  # Import the generated design.py file
@@ -29,10 +29,6 @@ class MainWindow(QtWidgets.QMainWindow, design.Ui_MainWindow):
         super().__init__()
         #ui uic.loadUi("design.ui", self)
         self.setupUi(self)  #py
-        #self.ui = design.Ui_MainWindow() #ico
-        #self.ui.setupUi(self)               #ico
-        # Set the window icon programmatically  #ico
-        # self.setWindowIcon(QIcon("app_icon.ico"))  #ico
 
         # Persistent settings
         self.settings = QSettings("MyApp", "MQTT send")
@@ -68,11 +64,40 @@ class MainWindow(QtWidgets.QMainWindow, design.Ui_MainWindow):
         # Set the range for QSpinBox (0 to 10000) for version input
         # self.versionBox.setRange(0, 10000)
         self.versionBox.setValue(0)  # Default version set to 0
+        self.versionBox.setEnabled(False)  # Default version set to 0
 
         self.pub_highlighter = JsonHighlighter(self.viewPublishing.document())
         self.sub_highlighter = JsonHighlighter(self.viewSubscription.document())
 
+        # Create labels for left-aligned messages
+        self.serverLabel = QLabel()
+        self.PAKLabel= QLabel()
 
+        # Create a label for the right-aligned time
+        self.timeLable = QLabel()
+
+        # Apply gray font color to all labels
+        for label in (self.serverLabel,self.PAKLabel,self.timeLable):
+            label.setStyleSheet("color: gray;")  # Set font color to gray
+        
+        # Add labels to status bar
+        self.connectStatBar.addWidget(self.serverLabel)  # Leftmost
+        self.connectStatBar.addWidget(self.PAKLabel)  # Right of first
+        self.connectStatBar.addPermanentWidget(self.timeLable)  # Right-aligned
+
+         # Create a QTimer to update the time every second
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.update_time)
+        self.timer.start(1000)  # 1000 ms = 1 second
+        # Initial update
+        self.update_time()
+
+
+
+    def update_time(self):
+        """Updates the time in the status bar."""
+        current_time = QTime.currentTime().toString("hh:mm:ss")
+        self.timeLable.setText(current_time)
 
     def get_selected_server(self):
         """Returns the selected server from the combo box."""
@@ -158,6 +183,9 @@ class MainWindow(QtWidgets.QMainWindow, design.Ui_MainWindow):
     def update_chunks_number(self, number):
         self.ChunkNumLable.setText(str(number))  # ChunkNumLable is a QLable widget
 
+    def update_version(self, version):
+        self.versionBox.setValue(version)
+
     def update_pub_topic_name(self, topic):
         """Update the QTextBrowser with the message."""
         self.pubTopicLable.setText(f"🚀 Pub Topic: {topic}")  # pubTopicLable is a QLable widget
@@ -169,5 +197,5 @@ class MainWindow(QtWidgets.QMainWindow, design.Ui_MainWindow):
         if type == "server":
             self.serverLabel.setText(message)
         if type == "device":
-            self.PAKlabel.setText(message)
+            self.PAKLabel.setText(message)
         

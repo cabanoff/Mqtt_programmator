@@ -66,16 +66,16 @@
      <item>
       <widget class="QGroupBox" name="groupBox_10">
        <property name="title">
-        <string>Настройки MQTT сервера</string>
+        <string>Файл с настройками УСХОПД</string>
        </property>
        <layout class="QGridLayout" name="gridLayout_3">
         <item row="0" column="0">
          <layout class="QHBoxLayout" name="horizontalLayout_7">
           <item>
-           <widget class="QLineEdit" name="findMQTTFileL"/>
+           <widget class="QLineEdit" name="findiniFileL"/>
           </item>
           <item>
-           <widget class="QPushButton" name="openMQTTFileB">
+           <widget class="QPushButton" name="openiniFileB">
             <property name="text">
              <string>Открыть</string>
             </property>
@@ -112,13 +112,13 @@
      <item>
       <widget class="QGroupBox" name="groupBox_2">
        <property name="title">
-        <string>Где сохранить разбивку прошивки УСХОПД</string>
+        <string>Сохранить зашифрованную прошивку УСХОПД</string>
        </property>
        <layout class="QGridLayout" name="gridLayout_2">
         <item row="2" column="0">
          <widget class="QPushButton" name="splitB">
           <property name="text">
-           <string>Разбить</string>
+           <string>Зашифровать</string>
           </property>
          </widget>
         </item>
@@ -460,7 +460,7 @@ background-color: rgb(43, 43, 43);
       <x>20</x>
       <y>430</y>
       <width>391</width>
-      <height>111</height>
+      <height>131</height>
      </rect>
     </property>
     <property name="styleSheet">
@@ -559,10 +559,10 @@ background-color: rgb(43, 43, 43);
     </property>
     <layout class="QHBoxLayout" name="horizontalLayout">
      <item>
-      <widget class="QLineEdit" name="findiniFileL"/>
+      <widget class="QLineEdit" name="findMQTTFileL"/>
      </item>
      <item>
-      <widget class="QPushButton" name="openiniFileB">
+      <widget class="QPushButton" name="openMQTTFileB">
        <property name="text">
         <string>Открыть</string>
        </property>
@@ -580,7 +580,7 @@ background-color: rgb(43, 43, 43);
      </rect>
     </property>
     <property name="text">
-     <string>Файл с настройками УСХОПД</string>
+     <string>Настройки MQTT сервера</string>
     </property>
    </widget>
    <widget class="QTextBrowser" name="viewLogs">
@@ -589,7 +589,7 @@ background-color: rgb(43, 43, 43);
       <x>460</x>
       <y>370</y>
       <width>351</width>
-      <height>171</height>
+      <height>191</height>
      </rect>
     </property>
     <property name="sizePolicy">
@@ -643,32 +643,6 @@ color: rgb(0, 170, 0);
      <string>  Логи от MQTT сервера</string>
     </property>
    </widget>
-   <widget class="QLabel" name="serverLabel">
-    <property name="geometry">
-     <rect>
-      <x>20</x>
-      <y>550</y>
-      <width>191</width>
-      <height>16</height>
-     </rect>
-    </property>
-    <property name="text">
-     <string/>
-    </property>
-   </widget>
-   <widget class="QLabel" name="PAKlabel">
-    <property name="geometry">
-     <rect>
-      <x>220</x>
-      <y>550</y>
-      <width>191</width>
-      <height>16</height>
-     </rect>
-    </property>
-    <property name="text">
-     <string/>
-    </property>
-   </widget>
    <zorder>layoutWidget</zorder>
    <zorder>layoutWidget</zorder>
    <zorder>groupBox_9</zorder>
@@ -687,10 +661,12 @@ color: rgb(0, 170, 0);
    <zorder>label</zorder>
    <zorder>viewLogs</zorder>
    <zorder>logsLable</zorder>
-   <zorder>serverLabel</zorder>
-   <zorder>PAKlabel</zorder>
   </widget>
-  <widget class="QStatusBar" name="connectStatBar"/>
+  <widget class="QStatusBar" name="connectStatBar">
+   <property name="layoutDirection">
+    <enum>Qt::LeftToRight</enum>
+   </property>
+  </widget>
  </widget>
  <resources>
   <include location="resources.qrc"/>

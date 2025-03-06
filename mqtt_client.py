@@ -56,12 +56,12 @@ class MQTTClient(QObject):
         """Callback when the client connects to the broker."""
         if reason_code.is_failure:
             self.connected = False
-            self.connection_error = f"Connection failed: {reason_code}"
-            msg = f"Connection failed: {reason_code}"
+            self.connection_error = f"Подключение неудачное, причина: {reason_code}"
+            msg = f"Подключение неудачное, причина: {reason_code}"
             self.connection_status.emit(False, msg)
             logger.debug(msg)
         else:
-            msg = f"Connected to {self.server} server"
+            msg = f"Подключен к серверу {self.server}"
             self.connected = True
             self.connection_error = None
             self.connection_status.emit(True, msg)
@@ -74,7 +74,7 @@ class MQTTClient(QObject):
     def _on_disconnect(self, client, userdata, disconnect_flags, reason_code, properties):
         """Callback when the client disconnects from the broker."""
         self.connected = False
-        msg = f"Disconnected from {self.server}. Reason: {reason_code}"
+        msg = f"Отключение от сервера {self.server}. Причина: {reason_code}"
         self.disconnection_status.emit(msg)
         logger.info(f"✅ {msg}")
 
@@ -111,7 +111,7 @@ class MQTTClient(QObject):
         Uploads all .bin files from a given folder to the MQTT broker.
         """
         if not os.path.isdir(folder_path):
-            raise FileNotFoundError(f"Directory '{folder_path}' not found.")
+            raise FileNotFoundError(f"Каталог '{folder_path}' не найден")
 
         for file_name in os.listdir(folder_path):
             if file_name.endswith(".bin"):
@@ -132,6 +132,54 @@ class MQTTClient(QObject):
                     logger.debug(f"Skipping {file_name}, empty file.")
 
         logger.info("✅All files uploaded successfully.")
+    
+    def upload_file(self, input_file, chunk_number, version,
+                    chunk_size=4 * 1024,output_prefix="chunk"):
+        """Splits a file into chunks and stores them in the 'Split' folder."""
+        if not os.path.isfile(input_file):
+            raise FileNotFoundError(f"Не найден файл: {input_file}")
+
+        _chunk_number = 0
+        _version = 0
+        chunks = []
+        
+        pattern = rb"sig#_(\d+)_#gis"  # Binary regex pattern
+        try:
+            with open(input_file, "rb") as infile:
+                content = infile.read()
+
+            #check version number
+            match = re.search(pattern, content)
+            if match:
+                version_str = match.group(1).decode()  # Extract and decode the number
+                _version = int(version_str)
+            if _version != version:
+                raise RuntimeError(f"Версии {os.path.basename(input_file)} не совпадают")
+            
+            #check chunks number
+            total_size = len(content)
+            for i in range(0, total_size, chunk_size):
+                chunk = content[i:i + chunk_size]
+                # Pad last chunk if smaller than chunk size
+                if len(chunk) < chunk_size:
+                    chunk += os.urandom(chunk_size - len(chunk))
+                chunks.append(chunk)
+                _chunk_number += 1
+            if _chunk_number != chunk_number:
+                raise RuntimeError(f"{os.path.basename(input_file)}"
+                               f"не может быть разбит на {chunk_number} частей")
+            #upload chunks
+            for number, chunk in enumerate(chunks):
+                topic = f"UPGRADE/VER{version}/{output_prefix}{number:03d}"
+                self.client.publish(topic, chunk, qos=1, retain=True)
+
+            logger.info("✅All files uploaded successfully.")
+
+        except Exception as e:
+            raise RuntimeError(f"Ошибка чтения файла {input_file} :{e}")     
+       
+        
+
 
     def disconnect(self):
         """
@@ -143,7 +191,7 @@ class MQTTClient(QObject):
     def publish_message(self, topic, message):
         """Publishes a message to the given topic."""
         if not self.connected:
-            raise ConnectionError("Not connected to MQTT broker.")
+            raise ConnectionError("Нет подключения к MQTT серверу.")
         self.client.publish(topic, message, qos=1, retain=False)
 
     def is_connected(self):

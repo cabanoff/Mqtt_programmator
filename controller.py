@@ -14,7 +14,8 @@ class MainApp:
         self.view = MainWindow()
         self.splitter = FileSplitter()
         self.json_maker = MakeJSONMessage()
-        self.chunk_count = None
+        self.chunk_count = 0
+        self.version = 0
 
         # Connect UI signals to methods
         self.view.openbinFileSignal.connect(self.open_bin_file_dialog)
@@ -36,16 +37,18 @@ class MainApp:
         self.my_mqtt_client.message_received.connect(self.handle_in_message)
         self.my_mqtt_client.log_received.connect(self.handle_log_message)
 
-        # Initially disable the publish button
-        #self.view.publishB.setEnabled(False)
-        #self.view.uploadB.setEnabled(False)
+        # Initially disable the cypher button
+
         self.update_connect_status(False)
+
+        self.view.splitB.setEnabled(False)
+        self.view.setSplitB.setEnabled(False)
+        self.view.setSplitL.setEnabled(False)
 
 
 
     def open_bin_file_dialog(self):
         """Opens a file dialog and updates the view."""
-        print("Bin file dialog is opened")
         last_folder = self.view.settings.value("last_bin_folder", 
                                                os.path.expanduser("~"))
         file_path, _ = QFileDialog.getOpenFileName(self.view, "Open bin File", 
@@ -55,10 +58,21 @@ class MainApp:
         if file_path:
             self.view.set_bin_file_path(file_path)
             self.view.settings.setValue("last_bin_folder", os.path.dirname(file_path))
+            logger.info(f"File found - {file_path}")
+
+            self.chunk_count, self.version = self.splitter.check_bin_file(file_path)
+            if self.chunk_count and self.version:
+                self.view.update_chunks_number(self.chunk_count)
+                self.view.update_version(self.version)
+                self.view.show_message("Success", 
+                                   f"{os.path.basename(file_path)} \n"
+                                   f"содержит {self.version} версию ПО \n"
+                                   f"разбит на: {self.chunk_count} частей")
+
 
     def open_ini_file_dialog(self):
         """Opens an .ini file dialog and updates the view."""
-        print("Ini file dialog is opened")
+        logger.info("Ini file dialog is opened")
         last_folder = self.view.settings.value("last_ini_folder", 
                                                os.path.expanduser("~"))
         file_path, _ = QFileDialog.getOpenFileName(self.view, "Open INI File", 
@@ -92,7 +106,8 @@ class MainApp:
                                    f"Файл с настройками MQTT сервера не найден.")
         elif not self.port or not self.server:
             self.view.show_message("Error",
-                                   f"В файле с настройками MQTT сервера нет необходимых параметров.")
+                                   f"В файле с настройками MQTT"
+                                   f" сервера нет необходимых параметров.")
 
         elif show_mess:
             message = (
@@ -124,18 +139,21 @@ class MainApp:
 
         if not file_path or not dest_folder:
             self.view.show_message("Warning", 
-                                   "Please select both a file and a destination folder.", 
+                                   f"Выберите .bin файл и каталог" 
+                                   f"для хранения разбивки", 
                                    error=True
             )
             return
 
         try:
-            split_folder, self.chunk_count = self.splitter.split_file(file_path, 
-                                                                      dest_folder)
+            split_folder,self.chunk_count,self.version = self.splitter.split_file(
+                file_path, 
+                dest_folder)
             self.view.update_chunks_number(self.chunk_count)
+            self.view.update_version(self.version)
             self.view.show_message("Success", 
-                                   f"File split into {self.chunk_count} parts!\n \
-                                   Saved in: {split_folder}"
+                                   f"Файл разбит на {self.chunk_count} частей!\n"
+                                   f"Сохранено в: {split_folder}"
             )
 
         except Exception as e:
@@ -169,7 +187,7 @@ class MainApp:
     def connect_to_server(self):
         """Connect to the MQTT server based on the selected option."""
         if self.my_mqtt_client.is_connected():
-            self.view.show_message("Info", "Already connected.")
+            self.view.show_message("Info", "Уже подключен")
             return
         
         try:
@@ -198,12 +216,12 @@ class MainApp:
     def disconnect_from_server(self):
         """Disconnect from the MQTT server."""
         if not self.my_mqtt_client.is_connected():
-            self.view.show_message("Info", "Not connected.")
+            self.view.show_message("Info", "Нет подключения к MQTT серверу.")
             return
 
         try:
             self.my_mqtt_client.disconnect()
-            self.view.show_message("Success", "Disconnected from server.") 
+            self.view.show_message("Success", "Отключение от MQTT сервера") 
         except Exception as e:
             self.view.show_message("Error", str(e), error=True)
 
@@ -212,7 +230,7 @@ class MainApp:
         """Uploads the split files to the connected MQTT server."""
         if not self.my_mqtt_client.is_connected():
             self.view.show_message("Error", 
-                                   "Please connect to the server first.", 
+                                   "Необходимо подключиться к MQTT серверу.", 
                                    error=True)
             return
 
@@ -228,8 +246,11 @@ class MainApp:
             return
 
         try:
-            self.my_mqtt_client.upload_files(split_folder,version)
-            self.view.show_message("Success", "All files uploaded successfully!")
+            #self.my_mqtt_client.upload_files(split_folder,version)
+            self.my_mqtt_client.upload_file(self.view.get_bin_file_path(),
+                                            self.chunk_count,
+                                            self.version)
+            self.view.show_message("Success", "Все части bin файла успешно загружены на MQTT сервер")
         except Exception as e:
             self.view.show_message("Error", str(e), error=True)
 
@@ -240,10 +261,10 @@ class MainApp:
             try:
                 # Using publish_message method from MQTTClient
                 self.my_mqtt_client.publish_message(topic, message)  
-                self.view.show_message("Success", f"Message published to {topic}.")
+                self.view.show_message("Success", f"Сообщение отправлено на {topic}.")
             except Exception as e:
                 self.view.show_message("Error", 
-                                    f"An error occurred while publishing: {str(e)}",
+                                    f"Во время отправки сообщения произошла ошибка: {str(e)}",
                                     error=True)
             
     def preview_message(self):
@@ -279,9 +300,10 @@ class MainApp:
         dev_num = self.my_mqtt_client.get_pak_num()
         if status:
             self.view.publishB.setEnabled(True)
-            self.view.uploadB.setEnabled(True)
             self.view.PAK_number.setEnabled(False)
             self.view.update_statusbar(f"{name}: подключен","server")
+            self.view.disconnectB.setEnabled(True)
+            self.view.connectB.setEnabled(False)
             try:
                 if message["CON"] == "ok":
                     self.view.update_statusbar(f"ПАК-{dev_num}: подключен","device")
@@ -289,12 +311,18 @@ class MainApp:
                     self.view.update_statusbar(f"ПАК-{dev_num}: не подключен","device")
             except:
                 self.view.update_statusbar(f"ПАК-{dev_num}: неизвестно","device")
+
+            if self.version and self.chunk_count:
+                self.view.uploadB.setEnabled(True)
+            
         else:
             self.view.publishB.setEnabled(False)
             self.view.uploadB.setEnabled(False)
             self.view.PAK_number.setEnabled(True)
             self.view.update_statusbar(f"{name}: не подключен","server")
             self.view.update_statusbar(f"ПАК-{dev_num}: неизвестно","device")
+            self.view.disconnectB.setEnabled(False)
+            self.view.connectB.setEnabled(True)
 
 
 
