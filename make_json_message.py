@@ -19,8 +19,8 @@ class MakeJSONMessage:
         # Validate command-specific parameters
         if command == "upg":
             if not version or not chunks:
-                return False, "Для формирования клманды 'upg' \
-                требуется номер версии ПО УСХОПД и количество частей bin файла"
+                return False, f"Для формирования клманды 'upg' "\
+                              f"выберите файл с прошивкой УСХОПД"
             message_structure["upg"] = {"VER": version, "CHUNKS": chunks}
             
         elif command in ("rw", "rwa"):

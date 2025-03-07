@@ -1,12 +1,11 @@
 #ui from PyQt6 import QtWidgets, uic
 from PyQt6 import QtWidgets #py
-import design  #py
 import resources
 from PyQt6.QtCore import QTimer, QTime
 
 from PyQt6.QtWidgets import QMessageBox,QLabel
 from PyQt6.QtCore import pyqtSignal, QSettings
-from json_highlighter import JsonHighlighter
+from json_highlighter import JsonHighlighter, TimestampJsonHighlighter
 import design  # Import the generated design.py file
 
 #ui  class MainWindow(QtWidgets.QMainWindow):
@@ -14,8 +13,8 @@ class MainWindow(QtWidgets.QMainWindow, design.Ui_MainWindow):
     openbinFileSignal = pyqtSignal()
     openiniFileSignal = pyqtSignal()
     openMQTTFileSignal = pyqtSignal()
-    selectFolderSignal = pyqtSignal()
-    splitFileSignal = pyqtSignal()
+    #selectFolderSignal = pyqtSignal()
+    #splitFileSignal = pyqtSignal()
     uploadFilesSignal = pyqtSignal()
     connectSignal = pyqtSignal()
     disconnectSignal = pyqtSignal()
@@ -37,8 +36,8 @@ class MainWindow(QtWidgets.QMainWindow, design.Ui_MainWindow):
         self.openbinFileB.clicked.connect(self.openbinFileSignal.emit)
         self.openiniFileB.clicked.connect(self.openiniFileSignal.emit)
         self.openMQTTFileB.clicked.connect(self.openMQTTFileSignal.emit)
-        self.setSplitB.clicked.connect(self.selectFolderSignal.emit)
-        self.splitB.clicked.connect(self.splitFileSignal.emit)
+        #self.setSplitB.clicked.connect(self.selectFolderSignal.emit)
+        #self.splitB.clicked.connect(self.splitFileSignal.emit)
         self.uploadB.clicked.connect(self.uploadFilesSignal.emit)  # Upload Button
         self.connectB.clicked.connect(self.connectSignal.emit)     # Connect Button
         self.disconnectB.clicked.connect(self.disconnectSignal.emit)
@@ -67,22 +66,30 @@ class MainWindow(QtWidgets.QMainWindow, design.Ui_MainWindow):
         self.versionBox.setEnabled(False)  # Default version set to 0
 
         self.pub_highlighter = JsonHighlighter(self.viewPublishing.document())
-        self.sub_highlighter = JsonHighlighter(self.viewSubscription.document())
+        self.sub_highlighter = TimestampJsonHighlighter(self.viewSubscription.document())
 
         # Create labels for left-aligned messages
         self.serverLabel = QLabel()
-        self.PAKLabel= QLabel()
+        self.serverColorL = QLabel()
+        self.PAKLabel = QLabel()
+        self.PAKColorL = QLabel()
 
         # Create a label for the right-aligned time
         self.timeLable = QLabel()
 
         # Apply gray font color to all labels
-        for label in (self.serverLabel,self.PAKLabel,self.timeLable):
+        for label in (self.serverLabel,
+                      self.serverColorL,
+                      self.PAKLabel,
+                      self.PAKColorL,
+                      self.timeLable):
             label.setStyleSheet("color: gray;")  # Set font color to gray
         
         # Add labels to status bar
         self.connectStatBar.addWidget(self.serverLabel)  # Leftmost
+        self.connectStatBar.addWidget(self.serverColorL)
         self.connectStatBar.addWidget(self.PAKLabel)  # Right of first
+        self.connectStatBar.addWidget(self.PAKColorL)
         self.connectStatBar.addPermanentWidget(self.timeLable)  # Right-aligned
 
          # Create a QTimer to update the time every second
@@ -121,8 +128,10 @@ class MainWindow(QtWidgets.QMainWindow, design.Ui_MainWindow):
         return self.findMQTTFileL.text().strip()
 
 
+    """ 
     def get_dest_folder(self):
         return self.setSplitL.text().strip()
+    """
 
     def set_bin_file_path(self, path):
         self.findbinFileL.setText(path)
@@ -133,16 +142,18 @@ class MainWindow(QtWidgets.QMainWindow, design.Ui_MainWindow):
     def set_mqtt_file_path(self, path):
         self.findMQTTFileL.setText(path)
 
+    """  
     def set_dest_folder(self, path):
-        self.setSplitL.setText(path)
+        self.setSplitL.setText(path) 
+    """
 
     def show_message(self, title, text, error=False):
         msg = QMessageBox.critical if error else QMessageBox.information
         msg(self, title, text)
 
-    def get_version(self):
-        """Get the version entered by the user."""
-        return self.versionBox.value()
+    """ def get_version(self):
+        #Get the version entered by the user.
+        return self.versionBox.value() """
     
     def get_pak_number(self):
         """Get the pak_number entered by the user."""
@@ -170,12 +181,9 @@ class MainWindow(QtWidgets.QMainWindow, design.Ui_MainWindow):
         # type ["pub","sub","log"]
         if type == "pub":
             self.viewPublishing.setPlainText(message)
-            self.pub_highlighter.setDocument(self.viewPublishing.document())
-            self.pub_highlighter.highlight()
         elif type == "sub":
-            self.viewSubscription.setPlainText(message)
-            self.sub_highlighter.setDocument(self.viewSubscription.document())
-            self.sub_highlighter.highlight()
+            current_time = QTime.currentTime().toString("hh:mm:ss")
+            self.viewSubscription.append(f"{current_time}:{message}")
         else:
             self.viewLogs.append(message)
 
@@ -193,9 +201,21 @@ class MainWindow(QtWidgets.QMainWindow, design.Ui_MainWindow):
     def update_sub_topic_name(self,topic):
         self.subTopicLable.setText(f"📩 Sub Topic: {topic}")
 
-    def update_statusbar(self, message, type):
+    def update_statusbar(self, message, type, color = "gray"):
         if type == "server":
             self.serverLabel.setText(message)
+            if color == "red":
+                self.serverColorL.setText("🟠") #👿🟠 ⛔
+            elif color == "green":
+                self.serverColorL.setText("🟢") # 👬 🟢 🚀
+            else: 
+                self.serverColorL.setText("💩") #💩 💤 ⚪
         if type == "device":
             self.PAKLabel.setText(message)
+            if color == "red":
+                self.PAKColorL.setText("🟠")
+            elif color == "green":
+                self.PAKColorL.setText("🟢")
+            else: 
+                self.PAKColorL.setText("💩")
         

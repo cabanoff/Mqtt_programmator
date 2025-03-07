@@ -5,6 +5,7 @@ import settings
 import logging
 import datetime
 import re
+import socket
 
 logger = logging.getLogger('my_logger')
 
@@ -26,9 +27,10 @@ class MQTTClient(QObject):
         """
         self.connected = False
         self.connection_error = None
+        self.client_id= f"Programator_{socket.gethostname()}"
 
         self.client = mqtt.Client(
-            client_id="python_client",
+            client_id = self.client_id,
             callback_api_version=mqtt.CallbackAPIVersion.VERSION2,
             protocol=mqtt.MQTTv311,
             transport="tcp"
@@ -51,6 +53,7 @@ class MQTTClient(QObject):
 
         self.class_id = id(self)
         logger.debug(f"🍔 Initialized: Class ID = {self.class_id}")
+        logger.info(f"User name: {self.client_id}")
 
     def _on_connect(self, client, userdata, flags, reason_code, properties):
         """Callback when the client connects to the broker."""
@@ -105,81 +108,21 @@ class MQTTClient(QObject):
     
     def subscribe(self,topic_name):
         self.topic_to_subscribe = topic_name
-
-    def upload_files(self, folder_path,version):
-        """
-        Uploads all .bin files from a given folder to the MQTT broker.
-        """
-        if not os.path.isdir(folder_path):
-            raise FileNotFoundError(f"Каталог '{folder_path}' не найден")
-
-        for file_name in os.listdir(folder_path):
-            if file_name.endswith(".bin"):
-                file_path = os.path.join(folder_path, file_name)
-                topic_name = os.path.splitext(file_name)[0]
-
-                try:
-                    with open(file_path, "rb") as file:
-                        binary_data = file.read()
-                except FileNotFoundError:
-                    logger.debug(f"⚠️File {file_path} not found.")
-                    continue
-
-                if binary_data:
-                    topic = f"UPGRADE/VER{version}/{topic_name}"
-                    self.client.publish(topic, binary_data, qos=1, retain=True)
-                else:
-                    logger.debug(f"Skipping {file_name}, empty file.")
-
-        logger.info("✅All files uploaded successfully.")
     
-    def upload_file(self, input_file, chunk_number, version,
-                    chunk_size=4 * 1024,output_prefix="chunk"):
-        """Splits a file into chunks and stores them in the 'Split' folder."""
-        if not os.path.isfile(input_file):
-            raise FileNotFoundError(f"Не найден файл: {input_file}")
-
-        _chunk_number = 0
-        _version = 0
-        chunks = []
-        
-        pattern = rb"sig#_(\d+)_#gis"  # Binary regex pattern
+    def upload_file(self, chunks, version, output_prefix="chunk"):
+        """Publishes chunks into apropreate topics"""
         try:
-            with open(input_file, "rb") as infile:
-                content = infile.read()
-
-            #check version number
-            match = re.search(pattern, content)
-            if match:
-                version_str = match.group(1).decode()  # Extract and decode the number
-                _version = int(version_str)
-            if _version != version:
-                raise RuntimeError(f"Версии {os.path.basename(input_file)} не совпадают")
-            
-            #check chunks number
-            total_size = len(content)
-            for i in range(0, total_size, chunk_size):
-                chunk = content[i:i + chunk_size]
-                # Pad last chunk if smaller than chunk size
-                if len(chunk) < chunk_size:
-                    chunk += os.urandom(chunk_size - len(chunk))
-                chunks.append(chunk)
-                _chunk_number += 1
-            if _chunk_number != chunk_number:
-                raise RuntimeError(f"{os.path.basename(input_file)}"
-                               f"не может быть разбит на {chunk_number} частей")
             #upload chunks
             for number, chunk in enumerate(chunks):
                 topic = f"UPGRADE/VER{version}/{output_prefix}{number:03d}"
                 self.client.publish(topic, chunk, qos=1, retain=True)
 
-            logger.info("✅All files uploaded successfully.")
+            logger.info("✅All chunks uploaded successfully.")
 
         except Exception as e:
-            raise RuntimeError(f"Ошибка чтения файла {input_file} :{e}")     
+            raise RuntimeError(f"Ошибка отправки прошивки на сервер {self.server} :{e}")     
        
         
-
 
     def disconnect(self):
         """

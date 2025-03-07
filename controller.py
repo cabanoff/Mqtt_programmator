@@ -14,15 +14,13 @@ class MainApp:
         self.view = MainWindow()
         self.splitter = FileSplitter()
         self.json_maker = MakeJSONMessage()
-        self.chunk_count = 0
-        self.version = 0
+
 
         # Connect UI signals to methods
         self.view.openbinFileSignal.connect(self.open_bin_file_dialog)
-        self.view.selectFolderSignal.connect(self.select_destination_folder)
+        #self.view.selectFolderSignal.connect(self.select_destination_folder)
         self.view.openiniFileSignal.connect(self.open_ini_file_dialog)
         self.view.openMQTTFileSignal.connect(self.open_mqtt_file_dialog)
-        self.view.splitFileSignal.connect(self.split_file)
         self.view.connectSignal.connect(self.connect_to_server)
         self.view.disconnectSignal.connect(self.disconnect_from_server)
         self.view.uploadFilesSignal.connect(self.upload_files)
@@ -39,7 +37,7 @@ class MainApp:
 
         # Initially disable the cypher button
 
-        self.update_connect_status(False)
+        self.update_connect_status()
 
         self.view.splitB.setEnabled(False)
         self.view.setSplitB.setEnabled(False)
@@ -59,15 +57,30 @@ class MainApp:
             self.view.set_bin_file_path(file_path)
             self.view.settings.setValue("last_bin_folder", os.path.dirname(file_path))
             logger.info(f"File found - {file_path}")
+            try:
+                self.splitter.check_bin_file(file_path)
+            except Exception as e:
+                logger.error(f"Error in self.splitter.check_bin_file(): {e}")
 
-            self.chunk_count, self.version = self.splitter.check_bin_file(file_path)
-            if self.chunk_count and self.version:
-                self.view.update_chunks_number(self.chunk_count)
-                self.view.update_version(self.version)
-                self.view.show_message("Success", 
-                                   f"{os.path.basename(file_path)} \n"
-                                   f"содержит {self.version} версию ПО \n"
-                                   f"разбит на: {self.chunk_count} частей")
+            self.update_connect_status()
+            self.update_bin_file_status(file_path)
+
+    def update_bin_file_status(self,file_path):
+        if self.splitter.is_valid():
+            self.view.update_chunks_number(self.splitter.get_chunks_number())
+            self.view.update_version(self.splitter.get_version())
+            self.view.show_message("Success", 
+                f"{os.path.basename(file_path)} \n"
+                f"содержит {self.splitter.get_version()} версию ПО \n"
+                f"разбит на: {self.splitter.get_chunks_number()} частей")
+        else:
+            self.view.update_chunks_number(0)
+            self.view.update_version(0)
+            self.view.show_message("Warning", 
+                f"{os.path.basename(file_path)} \n"
+                f"не подходит для удалённой прошивки \n"
+                f"УСХОПД ",
+                error=True)
 
 
     def open_ini_file_dialog(self):
@@ -119,62 +132,21 @@ class MainApp:
             )
             self.view.show_message("Success", message)
 
-    def select_destination_folder(self):
-        """Opens a folder selection dialog and updates the view."""
-        last_folder = self.view.settings.value("dest_folder", os.path.expanduser("~"))
-        dest_folder = QFileDialog.getExistingDirectory(
-            self.view, 
-            "Выберите катоалог для хранения разбивки прошивки УСХОПД", 
-            last_folder
-        )
 
-        if dest_folder:
-            self.view.set_dest_folder(dest_folder)
-            self.view.settings.setValue("dest_folder", dest_folder)
-
-    def split_file(self):
-        """Splits the selected file into chunks."""
-        file_path = self.view.get_bin_file_path()
-        dest_folder = self.view.get_dest_folder()
-
-        if not file_path or not dest_folder:
-            self.view.show_message("Warning", 
-                                   f"Выберите .bin файл и каталог" 
-                                   f"для хранения разбивки", 
-                                   error=True
-            )
-            return
-
-        try:
-            split_folder,self.chunk_count,self.version = self.splitter.split_file(
-                file_path, 
-                dest_folder)
-            self.view.update_chunks_number(self.chunk_count)
-            self.view.update_version(self.version)
-            self.view.show_message("Success", 
-                                   f"Файл разбит на {self.chunk_count} частей!\n"
-                                   f"Сохранено в: {split_folder}"
-            )
-
-        except Exception as e:
-            self.view.show_message("Error", str(e), error=True)
-    
     def handle_connection_update(self, success, message):
         """Handle connection status updates"""
+        self.update_connect_status()
         if success:
             self.view.show_message("Success", message)
-            self.update_connect_status(True)
         else:
             self.view.show_message("Error", message, error=True)
-            self.update_connect_status(False)
 
     def handle_disconnection(self, message):
         """Handle disconnection events"""
         #self.view.show_message("Info", message)
         logger.debug(message)
-        self.update_connect_status(False)
+        self.update_connect_status()
        
-
     def handle_in_message(self, topic, payload):
         message = str(payload,encoding='utf-8')
         self.view.update_message_window(message,type="sub")
@@ -234,23 +206,12 @@ class MainApp:
                                    error=True)
             return
 
-        dest_folder = self.view.get_dest_folder()
-        split_folder = os.path.join(dest_folder, "Split")
-        version = self.view.get_version()  # Get version from QSpinBox
-
-        if not os.path.exists(split_folder):
-            self.view.show_message("Error", 
-                                   "Split folder does not exist. \
-                                    Please split a file first.", 
-                                   error=True)
-            return
-
         try:
             #self.my_mqtt_client.upload_files(split_folder,version)
-            self.my_mqtt_client.upload_file(self.view.get_bin_file_path(),
-                                            self.chunk_count,
-                                            self.version)
-            self.view.show_message("Success", "Все части bin файла успешно загружены на MQTT сервер")
+            self.my_mqtt_client.upload_file(self.splitter.get_chunks(),
+                                            self.splitter.get_version())
+            self.view.show_message("Success", "Все части bin файла успешно"
+                                    "загружены на MQTT сервер")
         except Exception as e:
             self.view.show_message("Error", str(e), error=True)
 
@@ -275,9 +236,9 @@ class MainApp:
         # Display the message in the QTextBrowser before publishing
         valid,message = self.json_maker.make_command(
                                 command = self.view.get_selected_command(),
-                                version = self.view.get_version(),
+                                version = self.splitter.get_version(),
                                 options = self.view.get_options(),
-                                chunks = self.chunk_count,
+                                chunks = self.splitter.get_chunks_number(),
                                 filename = self.view.get_selected_filename()+".INI",
                                 input_file = self.view.get_ini_file_path()
                         )                                             
@@ -295,32 +256,34 @@ class MainApp:
             self.view.checkRAM.setEnabled(True)
             self.view.checkFLASH.setEnabled(True)
 
-    def update_connect_status(self, status:bool,message = None):
+    def update_connect_status(self, message = None):
         name = self.my_mqtt_client.get_server()
         dev_num = self.my_mqtt_client.get_pak_num()
+        status = self.my_mqtt_client.is_connected()
         if status:
             self.view.publishB.setEnabled(True)
             self.view.PAK_number.setEnabled(False)
-            self.view.update_statusbar(f"{name}: подключен","server")
+            self.view.update_statusbar(f"{name}: подключен","server","green")
             self.view.disconnectB.setEnabled(True)
             self.view.connectB.setEnabled(False)
+            self.view.uploadB.setEnabled(self.splitter.is_valid())
             try:
                 if message["CON"] == "ok":
-                    self.view.update_statusbar(f"ПАК-{dev_num}: подключен","device")
+                    self.view.update_statusbar(f"ПАК-{dev_num}: подключен",
+                                               "device","green")
                 elif message["CON"] == "disconnect":
-                    self.view.update_statusbar(f"ПАК-{dev_num}: не подключен","device")
+                    self.view.update_statusbar(f"ПАК-{dev_num}: не подключен",
+                                               "device","red")
             except:
-                self.view.update_statusbar(f"ПАК-{dev_num}: неизвестно","device")
-
-            if self.version and self.chunk_count:
-                self.view.uploadB.setEnabled(True)
+                self.view.update_statusbar(f"ПАК-{dev_num}: неизвестно",
+                                           "device","gray")
             
         else:
             self.view.publishB.setEnabled(False)
             self.view.uploadB.setEnabled(False)
             self.view.PAK_number.setEnabled(True)
-            self.view.update_statusbar(f"{name}: не подключен","server")
-            self.view.update_statusbar(f"ПАК-{dev_num}: неизвестно","device")
+            self.view.update_statusbar(f"{name}: не подключен","server","red")
+            self.view.update_statusbar(f"ПАК-{dev_num}: неизвестно","device","gray")
             self.view.disconnectB.setEnabled(False)
             self.view.connectB.setEnabled(True)
 
