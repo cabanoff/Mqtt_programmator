@@ -18,7 +18,7 @@ class MQTTClient(QObject):
     message_received = pyqtSignal(str,bytes)
     log_received = pyqtSignal(str)
 
-    topic_to_subscribe = ""
+    
 
     def __init__(self):
         super().__init__()  # Initialize QObject
@@ -40,7 +40,7 @@ class MQTTClient(QObject):
 
         self.server = "localhost"
 
-
+        self.topics_to_subscribe = []
 
         # Set up MQTT client callbacks
         self.client.on_connect = self._on_connect
@@ -69,10 +69,10 @@ class MQTTClient(QObject):
             self.connection_error = None
             self.connection_status.emit(True, msg)
             logger.info(msg)
-            if self.topic_to_subscribe:
-                self.client.subscribe(self.topic_to_subscribe,qos=1)
-                logger.info(f"✅ Subscribed to {self.topic_to_subscribe}")
-
+            for topic in self.topics_to_subscribe:
+                self.client.subscribe(topic,qos=1)
+                logger.info(f"✅ Subscribed to {topic}")
+           
     
     def _on_disconnect(self, client, userdata, disconnect_flags, reason_code, properties):
         """Callback when the client disconnects from the broker."""
@@ -106,8 +106,11 @@ class MQTTClient(QObject):
 
         self.client.loop_start()
     
-    def subscribe(self,topic_name):
-        self.topic_to_subscribe = topic_name
+    def subscribe(self,topic_names):
+        if isinstance(topic_names, list):
+            self.topics_to_subscribe.extend(topic_names)  # Append instead of overwrite
+        else:
+            self.topics_to_subscribe.append(topic_names)  # Allow single topic as string
     
     def upload_file(self, chunks, version, output_prefix="chunk"):
         """Publishes chunks into apropreate topics"""
@@ -143,11 +146,6 @@ class MQTTClient(QObject):
     def get_server(self):
         return self.server
     
-    def get_pak_num(self):
-        match = re.search(r'_(\d+)/', self.topic_to_subscribe) 
-        if not match:
-           return 0
-        return int(match.group(1))
 
     def __del__(self):
         logger.debug(f"❌ Deleted: Class ID = {id(self)}")

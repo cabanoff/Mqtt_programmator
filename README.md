@@ -61,6 +61,11 @@ pyuic6 -x design.ui -o design.py
 pip install pyinstaller
 
 pyinstaller --name=some_name --onefile --windowed main.py
+or
+pyinstaller USHOPDprogrammer.spec
+
+pip freeze > requirements.txt - save dependencies
+pip install - r requirements.txt
 
 ## Usage
 Для настроек сервера MQTT нужен INI файл с полями 

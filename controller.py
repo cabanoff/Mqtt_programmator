@@ -150,6 +150,8 @@ class MainApp:
     def handle_in_message(self, topic, payload):
         message = str(payload,encoding='utf-8')
         self.view.update_message_window(message,type="sub")
+        if topic == self.status_topic:
+            self.update_connect_status(message)
         #print(f"📩 From topic {topic}")
         #print(message)
 
@@ -181,9 +183,10 @@ class MainApp:
             self.view.show_message("Error", str(e), error=True)
            
         pak_number = self.view.get_pak_number()
-        topic = f"PAK_{pak_number}/OUT/REPORT"
-        self.my_mqtt_client.subscribe(topic)
-        self.view.update_sub_topic_name(topic)
+        self.report_topic = f"PAK_{pak_number}/OUT/REPORT"
+        self.status_topic = f"PAK_{pak_number}/OUT/STATUS"
+        self.my_mqtt_client.subscribe([self.report_topic,self.status_topic])
+        self.view.update_sub_topic_name(self.report_topic)
 
     def disconnect_from_server(self):
         """Disconnect from the MQTT server."""
@@ -258,7 +261,7 @@ class MainApp:
 
     def update_connect_status(self, message = None):
         name = self.my_mqtt_client.get_server()
-        dev_num = self.my_mqtt_client.get_pak_num()
+        dev_num = self.view.get_pak_number()
         status = self.my_mqtt_client.is_connected()
         if status:
             self.view.publishB.setEnabled(True)
@@ -267,14 +270,13 @@ class MainApp:
             self.view.disconnectB.setEnabled(True)
             self.view.connectB.setEnabled(False)
             self.view.uploadB.setEnabled(self.splitter.is_valid())
-            try:
-                if message["CON"] == "ok":
-                    self.view.update_statusbar(f"ПАК-{dev_num}: подключен",
-                                               "device","green")
-                elif message["CON"] == "disconnect":
-                    self.view.update_statusbar(f"ПАК-{dev_num}: не подключен",
-                                               "device","red")
-            except:
+            if message == "online":
+                self.view.update_statusbar(f"ПАК-{dev_num}: подключен",
+                                           "device","green")
+            elif message == "offline":
+                self.view.update_statusbar(f"ПАК-{dev_num}: не подключен",
+                                           "device","red")  
+            else:
                 self.view.update_statusbar(f"ПАК-{dev_num}: неизвестно",
                                            "device","gray")
             

@@ -209,7 +209,7 @@ class MainWindow(QtWidgets.QMainWindow, design.Ui_MainWindow):
             elif color == "green":
                 self.serverColorL.setText("🟢") # 👬 🟢 🚀
             else: 
-                self.serverColorL.setText("💩") #💩 💤 ⚪
+                self.serverColorL.setText("⚪") # 💤 ⚪
         if type == "device":
             self.PAKLabel.setText(message)
             if color == "red":
@@ -217,5 +217,5 @@ class MainWindow(QtWidgets.QMainWindow, design.Ui_MainWindow):
             elif color == "green":
                 self.PAKColorL.setText("🟢")
             else: 
-                self.PAKColorL.setText("💩")
+                self.PAKColorL.setText("⚪")
         
