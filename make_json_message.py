@@ -2,10 +2,21 @@ import json
 import os
 from pathlib import Path
 import logging
+import hashlib
+from base64 import b64encode, b64decode
+from Crypto.Cipher import ChaCha20
 
 logger = logging.getLogger('my_logger')
 
 class MakeJSONMessage:
+    seed_phrase = b"this is a sample seed phrase for key generation"
+    nonce_phrase = b"second encription"
+
+    def __init__(self):
+        self.key = hashlib.sha256(self.seed_phrase).digest()
+        self.nonce = hashlib.sha256(self.nonce_phrase).digest()[:12]
+        
+
     def make_command(self, command: str, version:int = None, chunks:int = None, 
                     options:list = None,
                     filename:str = None,
@@ -74,16 +85,31 @@ class MakeJSONMessage:
         try:
             with open(file_path, 'r') as file:
                 data = json.load(file)
+                encription = False
                 settings = {
                     key: data.get(key, default) 
                     for key, default in defaults.items()
                 }
-            return True, *settings.values()
+                if "MQTT_ENCR" in data.keys():
+                    cipher_base64 = b64decode(data["MQTT_ENCR"])
+                    cipher_dec = ChaCha20.new(key=self.key, nonce=self.nonce)
+                    decripted = cipher_dec.decrypt(cipher_base64).decode("utf-8")
+                    check = int(decripted.split(":")[0])                 
+                    logger.debug(f"MQTT_ENCR is {decripted}. Check is {check}")
+                    login = decripted.split(":")[1][:check]
+                    password = decripted.split(":")[1][check:]
+                    logger.debug(f"Login is {login}. Password is {password}")
+                    settings["MQTT_USER"] = login
+                    settings["MQTT_PSWD"] = password
+                    encription = True
+            return True, *settings.values(), encription
         except FileNotFoundError:
             logger.debug(f"Файл {file_path} не найден.")
         except json.JSONDecodeError:
             logger.debug(f"Ошибка чтения json из файла {file_path}.")
+        except Exception as e:
+            logger.debug(f"Ошибка чтения настроек из файла {file_path}: {str(e)}")
         
-        return False, *defaults.values()
+        return False, *defaults.values(), False
 
      

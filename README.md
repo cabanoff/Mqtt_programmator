@@ -55,16 +55,19 @@ On some READMEs, you may see small images that convey metadata, such as whether 
 Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
 
 ## Installation
-conver Qt designer .ui file into .py file
+# convert Qt designer .ui file into .py file
 pyuic6 -x design.ui -o design.py
 
-pip install pyinstaller
 
+# Make .exe file
+pip install pyinstaller
 pyinstaller --name=some_name --onefile --windowed main.py
 or
 pyinstaller USHOPDprogrammer.spec
 
-pip freeze > requirements.txt - save dependencies
+# save dependencies
+pip freeze > requirements.txt 
+# install dependencies
 pip install - r requirements.txt
 
 ## Usage

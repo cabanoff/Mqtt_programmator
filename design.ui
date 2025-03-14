@@ -388,6 +388,13 @@ background-color: rgb(43, 43, 43);
          </property>
         </widget>
        </item>
+       <item>
+        <widget class="QCheckBox" name="checkDEVICE">
+         <property name="text">
+          <string>  DEVICE</string>
+         </property>
+        </widget>
+       </item>
       </layout>
      </item>
     </layout>
@@ -489,7 +496,7 @@ background-color: rgb(43, 43, 43);
         <item>
          <widget class="QSpinBox" name="PAK_number">
           <property name="maximum">
-           <number>1000000</number>
+           <number>9999999</number>
           </property>
           <property name="value">
            <number>0</number>
@@ -643,6 +650,7 @@ color: rgb(0, 170, 0);
      <string>  Логи от MQTT сервера</string>
     </property>
    </widget>
+   <zorder>groupBox_8</zorder>
    <zorder>layoutWidget</zorder>
    <zorder>layoutWidget</zorder>
    <zorder>groupBox_9</zorder>
@@ -654,7 +662,6 @@ color: rgb(0, 170, 0);
    <zorder>viewPublishing</zorder>
    <zorder>publishB</zorder>
    <zorder>previewB</zorder>
-   <zorder>groupBox_8</zorder>
    <zorder>pubTopicLable</zorder>
    <zorder>subTopicLable</zorder>
    <zorder>viewSubscription</zorder>

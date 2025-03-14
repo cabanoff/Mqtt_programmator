@@ -43,6 +43,8 @@ class MainApp:
         self.view.setSplitB.setEnabled(False)
         self.view.setSplitL.setEnabled(False)
 
+        self.comand_changed()
+
 
 
     def open_bin_file_dialog(self):
@@ -112,7 +114,7 @@ class MainApp:
     
     def get_mqtt_from_file(self,file_path,show_mess = True ):
         mqtt_parameters = self.json_maker.read_settings_from_mqtt(file_path)
-        valid,self.server,self.port,self.username,self.password = mqtt_parameters
+        valid,self.server,self.port,self.username,self.password,encryption = mqtt_parameters
 
         if not valid:
             self.view.show_message("Error",
@@ -127,8 +129,8 @@ class MainApp:
             "Настройки MQTT сервера:\n"
             f"Server   - {self.server}\n"
             f"Port     - {self.port}\n"
-            f"Username - {self.username}\n"
-            f"Password - {self.password}"
+            f"Username - {self.username if not encryption else "*****"}\n"
+            f"Password - {self.password if not encryption else "*****"}"
             )
             self.view.show_message("Success", message)
 
@@ -250,14 +252,25 @@ class MainApp:
 
     def comand_changed(self):
         command = self.view.get_selected_command()
-        if command == "run" or command == "upg":
+        if command == "upg":
             self.view.checkFILE.setEnabled(False)
             self.view.checkRAM.setEnabled(False)
             self.view.checkFLASH.setEnabled(False)
+            self.view.checkREPORT.setEnabled(True)
+            self.view.checkDEVICE.setEnabled(False)
+        elif command == "run":
+            self.view.checkFILE.setEnabled(False)
+            self.view.checkRAM.setEnabled(False)
+            self.view.checkFLASH.setEnabled(False)
+            self.view.checkREPORT.setEnabled(False)
+            self.view.checkDEVICE.setEnabled(True)
         else :
             self.view.checkFILE.setEnabled(True)
             self.view.checkRAM.setEnabled(True)
             self.view.checkFLASH.setEnabled(True)
+            self.view.checkREPORT.setEnabled(True)
+            self.view.checkDEVICE.setEnabled(False)
+            
 
     def update_connect_status(self, message = None):
         name = self.my_mqtt_client.get_server()
