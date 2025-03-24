@@ -7,18 +7,29 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>828</width>
-    <height>565</height>
+    <width>840</width>
+    <height>570</height>
    </rect>
   </property>
   <property name="maximumSize">
    <size>
-    <width>828</width>
-    <height>565</height>
+    <width>840</width>
+    <height>570</height>
    </size>
   </property>
   <property name="windowTitle">
-   <string notr="true">MQTT sender</string>
+   <string>УСХОПД программатор</string>
+  </property>
+  <property name="windowIcon">
+   <iconset resource="resources.qrc">
+    <normaloff>:/programmator.ico</normaloff>
+    <normalon>:/programmator.ico</normalon>
+    <disabledoff>:/programmator.ico</disabledoff>
+    <disabledon>:/programmator.ico</disabledon>
+    <activeoff>:/programmator.ico</activeoff>
+    <activeon>:/programmator.ico</activeon>
+    <selectedoff>:/programmator.ico</selectedoff>
+    <selectedon>:/programmator.ico</selectedon>:/programmator.ico</iconset>
   </property>
   <widget class="QWidget" name="centralwidget">
    <property name="sizePolicy">
@@ -29,33 +40,59 @@
    </property>
    <property name="minimumSize">
     <size>
-     <width>828</width>
-     <height>545</height>
+     <width>840</width>
+     <height>570</height>
     </size>
    </property>
    <property name="maximumSize">
     <size>
-     <width>828</width>
-     <height>545</height>
+     <width>840</width>
+     <height>570</height>
     </size>
+   </property>
+   <property name="autoFillBackground">
+    <bool>true</bool>
    </property>
    <widget class="QWidget" name="layoutWidget">
     <property name="geometry">
      <rect>
-      <x>450</x>
+      <x>456</x>
       <y>10</y>
       <width>351</width>
-      <height>179</height>
+      <height>291</height>
      </rect>
     </property>
     <layout class="QVBoxLayout" name="verticalLayout">
      <item>
+      <widget class="QGroupBox" name="groupBox_10">
+       <property name="title">
+        <string>Файл с настройками УСХОПД</string>
+       </property>
+       <layout class="QGridLayout" name="gridLayout_3">
+        <item row="0" column="0">
+         <layout class="QHBoxLayout" name="horizontalLayout_7">
+          <item>
+           <widget class="QLineEdit" name="findiniFileL"/>
+          </item>
+          <item>
+           <widget class="QPushButton" name="openiniFileB">
+            <property name="text">
+             <string>Открыть</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+       </layout>
+      </widget>
+     </item>
+     <item>
       <widget class="QGroupBox" name="groupBox">
        <property name="title">
-        <string>Find .bin file </string>
+        <string>Файл прошивки УСХОПД</string>
        </property>
        <layout class="QGridLayout" name="gridLayout">
-        <item row="0" column="0">
+        <item row="1" column="0">
          <layout class="QHBoxLayout" name="horizontalLayout_2">
           <item>
            <widget class="QLineEdit" name="findbinFileL"/>
@@ -63,7 +100,7 @@
           <item>
            <widget class="QPushButton" name="openbinFileB">
             <property name="text">
-             <string>Open</string>
+             <string>Открыть</string>
             </property>
            </widget>
           </item>
@@ -75,83 +112,98 @@
      <item>
       <widget class="QGroupBox" name="groupBox_2">
        <property name="title">
-        <string>Destination folder </string>
+        <string>Загрузка ПО в УСХОПД</string>
        </property>
        <layout class="QGridLayout" name="gridLayout_2">
-        <item row="2" column="0">
-         <widget class="QPushButton" name="splitB">
+        <item row="0" column="0">
+         <widget class="QLabel" name="loadProgressL">
           <property name="text">
-           <string>Split</string>
+           <string>Ход загрузки</string>
           </property>
          </widget>
         </item>
-        <item row="0" column="0">
-         <layout class="QHBoxLayout" name="horizontalLayout_3">
-          <item>
-           <widget class="QLineEdit" name="setSplitL"/>
-          </item>
-          <item>
-           <widget class="QPushButton" name="setSplitB">
-            <property name="text">
-             <string>Save</string>
-            </property>
-           </widget>
-          </item>
-         </layout>
-        </item>
         <item row="1" column="0">
-         <spacer name="horizontalSpacer">
-          <property name="orientation">
-           <enum>Qt::Horizontal</enum>
+         <widget class="QProgressBar" name="loadProgressBar">
+          <property name="value">
+           <number>24</number>
           </property>
-          <property name="sizeHint" stdset="0">
-           <size>
-            <width>40</width>
-            <height>20</height>
-           </size>
-          </property>
-         </spacer>
+         </widget>
         </item>
        </layout>
       </widget>
      </item>
+     <item>
+      <layout class="QHBoxLayout" name="horizontalLayout_3">
+       <item>
+        <widget class="QGroupBox" name="groupBox_9">
+         <property name="title">
+          <string>Кол-во частей</string>
+         </property>
+         <layout class="QVBoxLayout" name="verticalLayout_9">
+          <item>
+           <widget class="QLabel" name="ChunkNumLable">
+            <property name="text">
+             <string>-</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="groupBox_5">
+         <property name="title">
+          <string>Версия ПО</string>
+         </property>
+         <layout class="QVBoxLayout" name="verticalLayout_6">
+          <item>
+           <widget class="QSpinBox" name="versionBox">
+            <property name="maximum">
+             <number>10000</number>
+            </property>
+            <property name="value">
+             <number>0</number>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="groupBox_3">
+         <property name="title">
+          <string>Загрузка ПО на Сервер</string>
+         </property>
+         <layout class="QVBoxLayout" name="verticalLayout_7">
+          <item>
+           <widget class="QPushButton" name="uploadB">
+            <property name="text">
+             <string>Загрузить</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+      </layout>
+     </item>
     </layout>
     <zorder>groupBox_2</zorder>
     <zorder>groupBox</zorder>
-   </widget>
-   <widget class="QGroupBox" name="groupBox_3">
-    <property name="geometry">
-     <rect>
-      <x>634</x>
-      <y>210</y>
-      <width>161</width>
-      <height>61</height>
-     </rect>
-    </property>
-    <property name="title">
-     <string>Firmware upload</string>
-    </property>
-    <layout class="QVBoxLayout" name="verticalLayout_7">
-     <item>
-      <widget class="QPushButton" name="uploadB">
-       <property name="text">
-        <string>Upload</string>
-       </property>
-      </widget>
-     </item>
-    </layout>
+    <zorder>groupBox_10</zorder>
+    <zorder></zorder>
    </widget>
    <widget class="QGroupBox" name="groupBox_4">
     <property name="geometry">
      <rect>
-      <x>10</x>
+      <x>20</x>
       <y>80</y>
       <width>391</width>
       <height>61</height>
      </rect>
     </property>
     <property name="title">
-     <string>Mqtt connection</string>
+     <string>MQTT соединение</string>
     </property>
     <layout class="QHBoxLayout" name="horizontalLayout_4">
      <item>
@@ -159,7 +211,7 @@
        <item>
         <widget class="QPushButton" name="connectB">
          <property name="text">
-          <string>Connect</string>
+          <string>Подключиться</string>
          </property>
         </widget>
        </item>
@@ -179,7 +231,7 @@
        <item>
         <widget class="QPushButton" name="disconnectB">
          <property name="text">
-          <string>Disconnect</string>
+          <string>Отключиться</string>
          </property>
         </widget>
        </item>
@@ -187,35 +239,10 @@
      </item>
     </layout>
    </widget>
-   <widget class="QGroupBox" name="groupBox_5">
-    <property name="geometry">
-     <rect>
-      <x>540</x>
-      <y>210</y>
-      <width>91</width>
-      <height>61</height>
-     </rect>
-    </property>
-    <property name="title">
-     <string>Version</string>
-    </property>
-    <layout class="QVBoxLayout" name="verticalLayout_6">
-     <item>
-      <widget class="QSpinBox" name="versionBox">
-       <property name="maximum">
-        <number>10000</number>
-       </property>
-       <property name="value">
-        <number>0</number>
-       </property>
-      </widget>
-     </item>
-    </layout>
-   </widget>
    <widget class="Line" name="line">
     <property name="geometry">
      <rect>
-      <x>409</x>
+      <x>419</x>
       <y>0</y>
       <width>31</width>
       <height>561</height>
@@ -228,7 +255,7 @@
    <widget class="QTextBrowser" name="viewPublishing">
     <property name="geometry">
      <rect>
-      <x>10</x>
+      <x>20</x>
       <y>240</y>
       <width>281</width>
       <height>161</height>
@@ -267,43 +294,17 @@ background-color: rgb(43, 43, 43);
      <enum>QAbstractScrollArea::AdjustToContents</enum>
     </property>
    </widget>
-   <widget class="QPushButton" name="publishB">
-    <property name="geometry">
-     <rect>
-      <x>310</x>
-      <y>380</y>
-      <width>83</width>
-      <height>23</height>
-     </rect>
-    </property>
-    <property name="text">
-     <string>Publish</string>
-    </property>
-   </widget>
-   <widget class="QPushButton" name="previewB">
-    <property name="geometry">
-     <rect>
-      <x>310</x>
-      <y>340</y>
-      <width>83</width>
-      <height>23</height>
-     </rect>
-    </property>
-    <property name="text">
-     <string>Preview</string>
-    </property>
-   </widget>
    <widget class="QGroupBox" name="groupBox_8">
     <property name="geometry">
      <rect>
-      <x>300</x>
+      <x>310</x>
       <y>150</y>
       <width>101</width>
-      <height>181</height>
+      <height>251</height>
      </rect>
     </property>
     <property name="title">
-     <string>Options</string>
+     <string>Опции</string>
     </property>
     <layout class="QVBoxLayout" name="verticalLayout_5">
      <item>
@@ -343,14 +344,42 @@ background-color: rgb(43, 43, 43);
          </property>
         </widget>
        </item>
+       <item>
+        <widget class="QCheckBox" name="checkVERSION">
+         <property name="text">
+          <string>  VERSION</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="checkDEVICE">
+         <property name="text">
+          <string>  DEVICE</string>
+         </property>
+        </widget>
+       </item>
       </layout>
+     </item>
+     <item>
+      <widget class="QPushButton" name="previewB">
+       <property name="text">
+        <string>Просмотр</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="publishB">
+       <property name="text">
+        <string>Отправка</string>
+       </property>
+      </widget>
      </item>
     </layout>
    </widget>
    <widget class="QLabel" name="pubTopicLable">
     <property name="geometry">
      <rect>
-      <x>10</x>
+      <x>20</x>
       <y>210</y>
       <width>271</width>
       <height>31</height>
@@ -362,41 +391,15 @@ background-color: rgb(43, 43, 43);
      </font>
     </property>
     <property name="text">
-     <string>Pub Topic:</string>
+     <string/>
     </property>
-   </widget>
-   <widget class="QGroupBox" name="groupBox_9">
-    <property name="geometry">
-     <rect>
-      <x>450</x>
-      <y>210</y>
-      <width>81</width>
-      <height>61</height>
-     </rect>
-    </property>
-    <property name="title">
-     <string>Chunks</string>
-    </property>
-    <widget class="QLabel" name="ChunkNumLable">
-     <property name="geometry">
-      <rect>
-       <x>20</x>
-       <y>23</y>
-       <width>51</width>
-       <height>21</height>
-      </rect>
-     </property>
-     <property name="text">
-      <string>-</string>
-     </property>
-    </widget>
    </widget>
    <widget class="QLabel" name="subTopicLable">
     <property name="geometry">
      <rect>
-      <x>10</x>
+      <x>20</x>
       <y>399</y>
-      <width>271</width>
+      <width>291</width>
       <height>31</height>
      </rect>
     </property>
@@ -406,23 +409,29 @@ background-color: rgb(43, 43, 43);
      </font>
     </property>
     <property name="text">
-     <string>Sub Topic:</string>
+     <string/>
     </property>
    </widget>
    <widget class="QTextBrowser" name="viewSubscription">
     <property name="geometry">
      <rect>
-      <x>10</x>
+      <x>20</x>
       <y>430</y>
       <width>391</width>
-      <height>111</height>
+      <height>131</height>
      </rect>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">QWidget {
+background-color: rgb(43, 43, 43);
+    color: #FFFFFF;
+}</string>
     </property>
    </widget>
    <widget class="QWidget" name="layoutWidget">
     <property name="geometry">
      <rect>
-      <x>10</x>
+      <x>20</x>
       <y>150</y>
       <width>281</width>
       <height>61</height>
@@ -432,13 +441,13 @@ background-color: rgb(43, 43, 43);
      <item>
       <widget class="QGroupBox" name="groupBox_6">
        <property name="title">
-        <string>PAK number</string>
+        <string>Номер ПАК</string>
        </property>
        <layout class="QVBoxLayout" name="verticalLayout_4">
         <item>
          <widget class="QSpinBox" name="PAK_number">
           <property name="maximum">
-           <number>1000000</number>
+           <number>9999999</number>
           </property>
           <property name="value">
            <number>0</number>
@@ -451,7 +460,7 @@ background-color: rgb(43, 43, 43);
      <item>
       <widget class="QGroupBox" name="Command">
        <property name="title">
-        <string>Command</string>
+        <string>Команда</string>
        </property>
        <layout class="QVBoxLayout" name="verticalLayout_2">
         <item>
@@ -473,7 +482,7 @@ background-color: rgb(43, 43, 43);
      <item>
       <widget class="QGroupBox" name="groupBox_7">
        <property name="title">
-        <string>File name</string>
+        <string>Имя файла SD</string>
        </property>
        <layout class="QVBoxLayout" name="verticalLayout_8">
         <item>
@@ -500,7 +509,7 @@ background-color: rgb(43, 43, 43);
    <widget class="QWidget" name="layoutWidget">
     <property name="geometry">
      <rect>
-      <x>20</x>
+      <x>30</x>
       <y>30</y>
       <width>371</width>
       <height>31</height>
@@ -508,43 +517,91 @@ background-color: rgb(43, 43, 43);
     </property>
     <layout class="QHBoxLayout" name="horizontalLayout">
      <item>
-      <widget class="QLineEdit" name="findiniFileL"/>
+      <widget class="QLineEdit" name="findMQTTFileL"/>
      </item>
      <item>
-      <widget class="QPushButton" name="openiniFileB">
+      <widget class="QPushButton" name="openMQTTFileB">
        <property name="text">
-        <string>Open</string>
+        <string>Открыть</string>
        </property>
       </widget>
      </item>
     </layout>
    </widget>
-   <widget class="QPushButton" name="testB">
-    <property name="geometry">
-     <rect>
-      <x>590</x>
-      <y>380</y>
-      <width>91</width>
-      <height>71</height>
-     </rect>
-    </property>
-    <property name="text">
-     <string>Test</string>
-    </property>
-   </widget>
    <widget class="QLabel" name="label">
     <property name="geometry">
      <rect>
-      <x>20</x>
+      <x>30</x>
       <y>10</y>
-      <width>71</width>
+      <width>201</width>
       <height>16</height>
      </rect>
     </property>
     <property name="text">
-     <string>Find .ini file</string>
+     <string>Настройки MQTT сервера</string>
     </property>
    </widget>
+   <widget class="QTextBrowser" name="viewLogs">
+    <property name="geometry">
+     <rect>
+      <x>460</x>
+      <y>340</y>
+      <width>351</width>
+      <height>221</height>
+     </rect>
+    </property>
+    <property name="sizePolicy">
+     <sizepolicy hsizetype="Expanding" vsizetype="Ignored">
+      <horstretch>0</horstretch>
+      <verstretch>0</verstretch>
+     </sizepolicy>
+    </property>
+    <property name="font">
+     <font>
+      <family>MS Shell Dlg 2</family>
+      <pointsize>9</pointsize>
+      <weight>75</weight>
+      <italic>false</italic>
+      <bold>true</bold>
+      <stylestrategy>PreferDefault</stylestrategy>
+      <kerning>true</kerning>
+     </font>
+    </property>
+    <property name="autoFillBackground">
+     <bool>true</bool>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">QWidget {
+background-color: rgb(43, 43, 43);
+color: rgb(0, 170, 0);
+}</string>
+    </property>
+    <property name="horizontalScrollBarPolicy">
+     <enum>Qt::ScrollBarAsNeeded</enum>
+    </property>
+    <property name="sizeAdjustPolicy">
+     <enum>QAbstractScrollArea::AdjustToContents</enum>
+    </property>
+   </widget>
+   <widget class="QLabel" name="logsLable">
+    <property name="geometry">
+     <rect>
+      <x>460</x>
+      <y>310</y>
+      <width>351</width>
+      <height>31</height>
+     </rect>
+    </property>
+    <property name="font">
+     <font>
+      <pointsize>10</pointsize>
+     </font>
+    </property>
+    <property name="text">
+     <string>  Логи от MQTT сервера</string>
+    </property>
+   </widget>
+   <zorder>groupBox_8</zorder>
    <zorder>layoutWidget</zorder>
    <zorder>layoutWidget</zorder>
    <zorder>groupBox_9</zorder>
@@ -554,17 +611,21 @@ background-color: rgb(43, 43, 43);
    <zorder>groupBox_4</zorder>
    <zorder>line</zorder>
    <zorder>viewPublishing</zorder>
-   <zorder>publishB</zorder>
-   <zorder>previewB</zorder>
-   <zorder>groupBox_8</zorder>
    <zorder>pubTopicLable</zorder>
    <zorder>subTopicLable</zorder>
    <zorder>viewSubscription</zorder>
-   <zorder>testB</zorder>
    <zorder>label</zorder>
+   <zorder>viewLogs</zorder>
+   <zorder>logsLable</zorder>
   </widget>
-  <widget class="QStatusBar" name="statusbar"/>
+  <widget class="QStatusBar" name="connectStatBar">
+   <property name="layoutDirection">
+    <enum>Qt::LeftToRight</enum>
+   </property>
+  </widget>
  </widget>
- <resources/>
+ <resources>
+  <include location="resources.qrc"/>
+ </resources>
  <connections/>
 </ui>
