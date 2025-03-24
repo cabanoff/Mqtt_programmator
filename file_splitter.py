@@ -31,7 +31,9 @@ class FileSplitter:
             with open(input_file, "rb") as infile:
                 content = infile.read()
             match = re.search(pattern, content)
+            logger.info(f"file {os.path.basename(input_file)} is opened")
             if match:
+                logger.info(f"file {os.path.basename(input_file)} contains pattern")
                 version_str = match.group(1).decode()  # Extract and decode the number
                 _version = int(version_str) 
                 #find chunks number
@@ -47,6 +49,8 @@ class FileSplitter:
                 self.chunks_number = _chunk_number
                 self.chunks = _chunks
                 self.valid = True
+            else:
+                logger.info(f"file {os.path.basename(input_file)} doesn't contain pattern")
         except Exception as e:
             raise RuntimeError(f"Ошибка чтения файла {input_file} :{e}")   
         

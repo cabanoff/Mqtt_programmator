@@ -54,11 +54,6 @@ class MainWindow(QtWidgets.QMainWindow, design.Ui_MainWindow):
         # Setup commandList ComboBox
         self.commandList.addItems(["run","upg","rw","rwa"])  
 
-        # Set options init state for run command
-        self.checkFILE.setEnabled(False)
-        self.checkRAM.setEnabled(False)
-        self.checkFLASH.setEnabled(False)
-
 
         # Set the range for QSpinBox (0 to 10000) for version input
         # self.versionBox.setRange(0, 10000)
@@ -92,6 +87,9 @@ class MainWindow(QtWidgets.QMainWindow, design.Ui_MainWindow):
         self.connectStatBar.addWidget(self.PAKColorL)
         self.connectStatBar.addPermanentWidget(self.timeLable)  # Right-aligned
 
+        self.loadProgressBar.setMaximum(100)
+        self.loadProgressBar.setMinimum(0)
+       
          # Create a QTimer to update the time every second
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.update_time)
@@ -174,6 +172,8 @@ class MainWindow(QtWidgets.QMainWindow, design.Ui_MainWindow):
             self.options.append("REPORT")
         if self.checkVERSION.isChecked() and self.checkVERSION.isEnabled():
             self.options.append("VERSION")
+        if self.checkDEVICE.isChecked() and self.checkDEVICE.isEnabled():
+            self.options.append("DEVICE")
         return self.options
     
     def update_message_window(self, message, type="pub"):
@@ -218,4 +218,8 @@ class MainWindow(QtWidgets.QMainWindow, design.Ui_MainWindow):
                 self.PAKColorL.setText("🟢")
             else: 
                 self.PAKColorL.setText("⚪")
+
+    def update_progressbar(self, value, status):
+        self.loadProgressL.setText(status)
+        self.loadProgressBar.setValue(value)
         

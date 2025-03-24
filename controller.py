@@ -10,6 +10,10 @@ import logging
 logger = logging.getLogger('my_logger')
 
 class MainApp:
+    monitor_topic_end = "/OUT/MONITOR"
+    status_topic_end = "/OUT/STATUS"
+    report_topic_end = "/OUT/REPORT"
+
     def __init__(self):
         self.view = MainWindow()
         self.splitter = FileSplitter()
@@ -34,14 +38,19 @@ class MainApp:
         self.my_mqtt_client.disconnection_status.connect(self.handle_disconnection)
         self.my_mqtt_client.message_received.connect(self.handle_in_message)
         self.my_mqtt_client.log_received.connect(self.handle_log_message)
+        self.my_mqtt_client.monitor_received.connect(self.handle_monitor_message)
+
+        self.my_mqtt_client.set_monitor_topic_end(self.monitor_topic_end)
 
         # Initially disable the cypher button
 
         self.update_connect_status()
 
-        self.view.splitB.setEnabled(False)
-        self.view.setSplitB.setEnabled(False)
-        self.view.setSplitL.setEnabled(False)
+        self.view.update_progressbar(0, "Ход загрузки")
+
+        # self.view.splitB.setEnabled(False)
+        # self.view.setSplitB.setEnabled(False)
+        # self.view.setSplitL.setEnabled(False)
 
         self.comand_changed()
 
@@ -64,7 +73,7 @@ class MainApp:
             except Exception as e:
                 logger.error(f"Error in self.splitter.check_bin_file(): {e}")
 
-            self.update_connect_status()
+            # self.update_connect_status()
             self.update_bin_file_status(file_path)
 
     def update_bin_file_status(self,file_path):
@@ -75,6 +84,7 @@ class MainApp:
                 f"{os.path.basename(file_path)} \n"
                 f"содержит {self.splitter.get_version()} версию ПО \n"
                 f"разбит на: {self.splitter.get_chunks_number()} частей")
+            self.handle_monitor_message("init")
         else:
             self.view.update_chunks_number(0)
             self.view.update_version(0)
@@ -148,12 +158,12 @@ class MainApp:
         #self.view.show_message("Info", message)
         logger.debug(message)
         self.update_connect_status()
-       
-    def handle_in_message(self, topic, payload):
-        message = str(payload,encoding='utf-8')
+
+    def handle_in_message(self, topic, message):
         self.view.update_message_window(message,type="sub")
         if topic == self.status_topic:
-            self.update_connect_status(message)
+            logger.debug(f"📩 From topic {topic} message {message.split(':')[0]}")
+            self.update_connect_status(message.split(':')[0])
         #print(f"📩 From topic {topic}")
         #print(message)
 
@@ -185,9 +195,12 @@ class MainApp:
             self.view.show_message("Error", str(e), error=True)
            
         pak_number = self.view.get_pak_number()
-        self.report_topic = f"PAK_{pak_number}/OUT/REPORT"
-        self.status_topic = f"PAK_{pak_number}/OUT/STATUS"
-        self.my_mqtt_client.subscribe([self.report_topic,self.status_topic])
+        self.report_topic = f"PAK_{pak_number}{self.report_topic_end}"
+        self.status_topic = f"PAK_{pak_number}{self.status_topic_end}"
+        self.monitor_topic = f"PAK_{pak_number}{self.monitor_topic_end}"
+        self.my_mqtt_client.subscribe([self.report_topic,
+                                       self.status_topic,
+                                       self.monitor_topic])
         self.view.update_sub_topic_name(self.report_topic)
 
     def disconnect_from_server(self):
@@ -228,6 +241,7 @@ class MainApp:
                 # Using publish_message method from MQTTClient
                 self.my_mqtt_client.publish_message(topic, message)  
                 self.view.show_message("Success", f"Сообщение отправлено на {topic}.")
+                self.handle_monitor_message("start")
             except Exception as e:
                 self.view.show_message("Error", 
                                     f"Во время отправки сообщения произошла ошибка: {str(e)}",
@@ -302,6 +316,26 @@ class MainApp:
             self.view.disconnectB.setEnabled(False)
             self.view.connectB.setEnabled(True)
 
+    def handle_monitor_message(self, message = "init"):
+        words = message.split()
+        if words[0] == "init":
+            self.view.update_progressbar(0, "Ход загрузки")
+        elif words[0] == "start":
+            self.view.update_progressbar(0, "Ожидание ответа от УСХОПД")
+        elif words[0] == "upg":
+            self.view.update_progressbar(0, "Ход загрузки")
+        elif len(words) > 1 and words[1].isdigit():
+            overall = self.splitter.get_chunks_number()
+            if overall == 0 or overall < int(words[1]):
+                self.view.update_progressbar(0, "Ошибка загрузки")
+            elif overall - 1 == int(words[1]):
+                self.view.update_progressbar(100, "ПО Загружено")
+            else:
+                self.view.update_progressbar(int(100 * int(words[1]) / overall),
+                                             "Ход загрузки")
+        
+       
+            
 
 
     def run(self):

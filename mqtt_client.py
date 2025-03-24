@@ -15,8 +15,9 @@ class MQTTClient(QObject):
     # Define new signals for connection events
     connection_status = pyqtSignal(bool, str)  # (success, message)
     disconnection_status = pyqtSignal(str)     # (message)
-    message_received = pyqtSignal(str,bytes)
+    message_received = pyqtSignal(str,str)
     log_received = pyqtSignal(str)
+    monitor_received = pyqtSignal(str)
 
     
 
@@ -83,7 +84,11 @@ class MQTTClient(QObject):
 
     def _on_message(self, client, userdata, message):
         """Handle incoming messages and emit signal"""
-        self.message_received.emit(message.topic, message.payload)
+        if message.topic.endswith(self.monitor_topic_end):
+            self.monitor_received.emit(str(message.payload,encoding='utf-8'))
+        else:
+            self.message_received.emit(message.topic,
+                                       str(message.payload,encoding='utf-8'))
 
     def _on_log(self,client,userdata,level,buf):
         """Capture Paho MQTT internal logs"""
@@ -146,9 +151,14 @@ class MQTTClient(QObject):
     def get_server(self):
         return self.server
     
+    def set_monitor_topic_end(self,topic):
+        self.monitor_topic_end = topic
+    
 
     def __del__(self):
         logger.debug(f"❌ Deleted: Class ID = {id(self)}")
+
+    
   
 
 

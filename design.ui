@@ -59,7 +59,7 @@
       <x>456</x>
       <y>10</y>
       <width>351</width>
-      <height>251</height>
+      <height>291</height>
      </rect>
     </property>
     <layout class="QVBoxLayout" name="verticalLayout">
@@ -112,72 +112,86 @@
      <item>
       <widget class="QGroupBox" name="groupBox_2">
        <property name="title">
-        <string>Сохранить зашифрованную прошивку УСХОПД</string>
+        <string>Загрузка ПО в УСХОПД</string>
        </property>
        <layout class="QGridLayout" name="gridLayout_2">
-        <item row="2" column="0">
-         <widget class="QPushButton" name="splitB">
+        <item row="0" column="0">
+         <widget class="QLabel" name="loadProgressL">
           <property name="text">
-           <string>Зашифровать</string>
+           <string>Ход загрузки</string>
           </property>
          </widget>
         </item>
-        <item row="0" column="0">
-         <layout class="QHBoxLayout" name="horizontalLayout_3">
+        <item row="1" column="0">
+         <widget class="QProgressBar" name="loadProgressBar">
+          <property name="value">
+           <number>24</number>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+     <item>
+      <layout class="QHBoxLayout" name="horizontalLayout_3">
+       <item>
+        <widget class="QGroupBox" name="groupBox_9">
+         <property name="title">
+          <string>Кол-во частей</string>
+         </property>
+         <layout class="QVBoxLayout" name="verticalLayout_9">
           <item>
-           <widget class="QLineEdit" name="setSplitL"/>
-          </item>
-          <item>
-           <widget class="QPushButton" name="setSplitB">
+           <widget class="QLabel" name="ChunkNumLable">
             <property name="text">
-             <string>Выбор</string>
+             <string>-</string>
             </property>
            </widget>
           </item>
          </layout>
-        </item>
-        <item row="1" column="0">
-         <spacer name="horizontalSpacer">
-          <property name="orientation">
-           <enum>Qt::Horizontal</enum>
-          </property>
-          <property name="sizeHint" stdset="0">
-           <size>
-            <width>40</width>
-            <height>20</height>
-           </size>
-          </property>
-         </spacer>
-        </item>
-       </layout>
-      </widget>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="groupBox_5">
+         <property name="title">
+          <string>Версия ПО</string>
+         </property>
+         <layout class="QVBoxLayout" name="verticalLayout_6">
+          <item>
+           <widget class="QSpinBox" name="versionBox">
+            <property name="maximum">
+             <number>10000</number>
+            </property>
+            <property name="value">
+             <number>0</number>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="groupBox_3">
+         <property name="title">
+          <string>Загрузка ПО на Сервер</string>
+         </property>
+         <layout class="QVBoxLayout" name="verticalLayout_7">
+          <item>
+           <widget class="QPushButton" name="uploadB">
+            <property name="text">
+             <string>Загрузить</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+      </layout>
      </item>
     </layout>
     <zorder>groupBox_2</zorder>
     <zorder>groupBox</zorder>
     <zorder>groupBox_10</zorder>
-   </widget>
-   <widget class="QGroupBox" name="groupBox_3">
-    <property name="geometry">
-     <rect>
-      <x>640</x>
-      <y>280</y>
-      <width>161</width>
-      <height>61</height>
-     </rect>
-    </property>
-    <property name="title">
-     <string>Загрузка ПО в УСХОПД</string>
-    </property>
-    <layout class="QVBoxLayout" name="verticalLayout_7">
-     <item>
-      <widget class="QPushButton" name="uploadB">
-       <property name="text">
-        <string>Загрузить</string>
-       </property>
-      </widget>
-     </item>
-    </layout>
+    <zorder></zorder>
    </widget>
    <widget class="QGroupBox" name="groupBox_4">
     <property name="geometry">
@@ -222,31 +236,6 @@
         </widget>
        </item>
       </layout>
-     </item>
-    </layout>
-   </widget>
-   <widget class="QGroupBox" name="groupBox_5">
-    <property name="geometry">
-     <rect>
-      <x>546</x>
-      <y>280</y>
-      <width>91</width>
-      <height>61</height>
-     </rect>
-    </property>
-    <property name="title">
-     <string>Версия ПО</string>
-    </property>
-    <layout class="QVBoxLayout" name="verticalLayout_6">
-     <item>
-      <widget class="QSpinBox" name="versionBox">
-       <property name="maximum">
-        <number>10000</number>
-       </property>
-       <property name="value">
-        <number>0</number>
-       </property>
-      </widget>
      </item>
     </layout>
    </widget>
@@ -305,39 +294,13 @@ background-color: rgb(43, 43, 43);
      <enum>QAbstractScrollArea::AdjustToContents</enum>
     </property>
    </widget>
-   <widget class="QPushButton" name="publishB">
-    <property name="geometry">
-     <rect>
-      <x>320</x>
-      <y>380</y>
-      <width>83</width>
-      <height>23</height>
-     </rect>
-    </property>
-    <property name="text">
-     <string>Отправка</string>
-    </property>
-   </widget>
-   <widget class="QPushButton" name="previewB">
-    <property name="geometry">
-     <rect>
-      <x>320</x>
-      <y>340</y>
-      <width>83</width>
-      <height>23</height>
-     </rect>
-    </property>
-    <property name="text">
-     <string>Просмотр</string>
-    </property>
-   </widget>
    <widget class="QGroupBox" name="groupBox_8">
     <property name="geometry">
      <rect>
       <x>310</x>
       <y>150</y>
       <width>101</width>
-      <height>181</height>
+      <height>251</height>
      </rect>
     </property>
     <property name="title">
@@ -397,6 +360,20 @@ background-color: rgb(43, 43, 43);
        </item>
       </layout>
      </item>
+     <item>
+      <widget class="QPushButton" name="previewB">
+       <property name="text">
+        <string>Просмотр</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="publishB">
+       <property name="text">
+        <string>Отправка</string>
+       </property>
+      </widget>
+     </item>
     </layout>
    </widget>
    <widget class="QLabel" name="pubTopicLable">
@@ -416,32 +393,6 @@ background-color: rgb(43, 43, 43);
     <property name="text">
      <string/>
     </property>
-   </widget>
-   <widget class="QGroupBox" name="groupBox_9">
-    <property name="geometry">
-     <rect>
-      <x>456</x>
-      <y>280</y>
-      <width>91</width>
-      <height>61</height>
-     </rect>
-    </property>
-    <property name="title">
-     <string>Кол-во частей</string>
-    </property>
-    <widget class="QLabel" name="ChunkNumLable">
-     <property name="geometry">
-      <rect>
-       <x>20</x>
-       <y>23</y>
-       <width>51</width>
-       <height>21</height>
-      </rect>
-     </property>
-     <property name="text">
-      <string>-</string>
-     </property>
-    </widget>
    </widget>
    <widget class="QLabel" name="subTopicLable">
     <property name="geometry">
@@ -594,9 +545,9 @@ background-color: rgb(43, 43, 43);
     <property name="geometry">
      <rect>
       <x>460</x>
-      <y>370</y>
+      <y>340</y>
       <width>351</width>
-      <height>191</height>
+      <height>221</height>
      </rect>
     </property>
     <property name="sizePolicy">
@@ -636,7 +587,7 @@ color: rgb(0, 170, 0);
     <property name="geometry">
      <rect>
       <x>460</x>
-      <y>340</y>
+      <y>310</y>
       <width>351</width>
       <height>31</height>
      </rect>
@@ -660,8 +611,6 @@ color: rgb(0, 170, 0);
    <zorder>groupBox_4</zorder>
    <zorder>line</zorder>
    <zorder>viewPublishing</zorder>
-   <zorder>publishB</zorder>
-   <zorder>previewB</zorder>
    <zorder>pubTopicLable</zorder>
    <zorder>subTopicLable</zorder>
    <zorder>viewSubscription</zorder>
