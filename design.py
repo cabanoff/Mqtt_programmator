@@ -360,7 +360,7 @@ class Ui_MainWindow(object):
         self.groupBox_7.setTitle(_translate("MainWindow", "Имя файла SD"))
         self.openMQTTFileB.setText(_translate("MainWindow", "Открыть"))
         self.label.setText(_translate("MainWindow", "Настройки MQTT сервера"))
-        self.logsLable.setText(_translate("MainWindow", "  Логи от MQTT сервера"))
+        self.logsLable.setText(_translate("MainWindow", "  Логи от MQTT клиента"))
 
 
 if __name__ == "__main__":
