@@ -85,6 +85,7 @@ class MainApp:
                 f"содержит {self.splitter.get_version()} версию ПО \n"
                 f"разбит на: {self.splitter.get_chunks_number()} частей")
             self.handle_monitor_message("init")
+            self.view.uploadB.setEnabled(self.my_mqtt_client.is_connected())
         else:
             self.view.update_chunks_number(0)
             self.view.update_version(0)
