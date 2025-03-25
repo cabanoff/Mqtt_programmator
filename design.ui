@@ -598,7 +598,7 @@ color: rgb(0, 170, 0);
      </font>
     </property>
     <property name="text">
-     <string>  Логи от MQTT сервера</string>
+     <string>  Логи от MQTT клиента</string>
     </property>
    </widget>
    <zorder>groupBox_8</zorder>
